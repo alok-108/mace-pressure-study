@@ -1,0 +1,8 @@
+run,comp_p_mae_gpa,comp_p_rmse_gpa,al_fcc_p_070_gpa,comp_sign_flips,ambient_v0_err_pct,ambient_b0_err_pct,omat_head_p_drift_gpa,elapsed_s
+baseline_mh0,35.982,60.262,-61.47,10,1.622,19.111,0.0,
+readout1_N4_replay,35.524,46.186,-4.19,15,3.362,14.139,0.0002,44.4
+readout1_N12_replay,27.559,36.271,59.8,15,3.304,27.496,0.0002,63.9
+readouts_N12_replay,27.59,36.072,66.48,13,4.004,47.466,0.0002,78.0
+lastblk_N12_replay,27.94,38.688,-10.01,18,0.981,16.036,19.6542,89.2
+full_N4_noreplay,23.132,38.315,-33.53,10,1.101,11.855,10.3247,26.3
+full_N12_replay,28.601,43.861,-49.69,13,0.129,7.449,14.1555,97.7

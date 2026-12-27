@@ -1,0 +1,211 @@
+[
+  {
+    "label": "mace-matpes-r2scan-0__default",
+    "model_class": "ScaleShiftMACE",
+    "heads": [
+      "default"
+    ],
+    "r_max": 6.0,
+    "num_interactions": 2,
+    "num_elements": 89,
+    "pair_repulsion": true,
+    "pair_repulsion_fn": "ZBLBasis",
+    "total_params": 9063214,
+    "hidden_irreps": "128x0e+128x1o",
+    "radial_bessel": "BesselBasis",
+    "radial_cutoff": "PolynomialCutoff",
+    "distance_transform": "AgnesiTransform",
+    "readout_types": [
+      "LinearReadoutBlock",
+      "NonLinearReadoutBlock"
+    ],
+    "atomic_inter_scale": 0.7735790334431056
+  },
+  {
+    "label": "mh-0__matpes_r2scan",
+    "model_class": "ScaleShiftMACE",
+    "heads": [
+      "rgd1_b3lyp",
+      "matpes_r2scan",
+      "mp_pbe_refit_add",
+      "omol",
+      "spice_wB97M",
+      "oc20_usemppbe",
+      "omat_pbe"
+    ],
+    "r_max": 6.0,
+    "num_interactions": 2,
+    "num_elements": 89,
+    "pair_repulsion": true,
+    "pair_repulsion_fn": "ZBLBasis",
+    "total_params": 9077038,
+    "hidden_irreps": "128x0e+128x1o",
+    "radial_bessel": "BesselBasis",
+    "radial_cutoff": "PolynomialCutoff",
+    "distance_transform": "AgnesiTransform",
+    "readout_types": [
+      "LinearReadoutBlock",
+      "NonLinearReadoutBlock"
+    ],
+    "atomic_inter_scale": 0.7735790610313416
+  },
+  {
+    "label": "mh-1__matpes_r2scan",
+    "model_class": "ScaleShiftMACE",
+    "heads": [
+      "matpes_r2scan",
+      "mp_pbe_refit_add",
+      "spice_wB97M",
+      "oc20_usemppbe",
+      "omol",
+      "omat_pbe"
+    ],
+    "r_max": 6.0,
+    "num_interactions": 2,
+    "num_elements": 89,
+    "pair_repulsion": true,
+    "pair_repulsion_fn": "ZBLBasis",
+    "total_params": 6439878,
+    "hidden_irreps": "512x0e+512x1o",
+    "radial_bessel": "BesselBasis",
+    "radial_cutoff": "PolynomialCutoff",
+    "distance_transform": "AgnesiTransform",
+    "readout_types": [
+      "LinearReadoutBlock",
+      "NonLinearReadoutBlock"
+    ],
+    "atomic_inter_scale": 0.7735790610313416
+  },
+  {
+    "label": "mace-matpes-pbe-0__default",
+    "model_class": "ScaleShiftMACE",
+    "heads": [
+      "default"
+    ],
+    "r_max": 6.0,
+    "num_interactions": 2,
+    "num_elements": 89,
+    "pair_repulsion": true,
+    "pair_repulsion_fn": "ZBLBasis",
+    "total_params": 9063204,
+    "hidden_irreps": "128x0e+128x1o",
+    "radial_bessel": "BesselBasis",
+    "radial_cutoff": "PolynomialCutoff",
+    "distance_transform": "AgnesiTransform",
+    "readout_types": [
+      "LinearReadoutBlock",
+      "NonLinearReadoutBlock"
+    ],
+    "atomic_inter_scale": 0.7735790334431056
+  },
+  {
+    "label": "mh-0__omat_pbe",
+    "model_class": "ScaleShiftMACE",
+    "heads": [
+      "rgd1_b3lyp",
+      "matpes_r2scan",
+      "mp_pbe_refit_add",
+      "omol",
+      "spice_wB97M",
+      "oc20_usemppbe",
+      "omat_pbe"
+    ],
+    "r_max": 6.0,
+    "num_interactions": 2,
+    "num_elements": 89,
+    "pair_repulsion": true,
+    "pair_repulsion_fn": "ZBLBasis",
+    "total_params": 9077038,
+    "hidden_irreps": "128x0e+128x1o",
+    "radial_bessel": "BesselBasis",
+    "radial_cutoff": "PolynomialCutoff",
+    "distance_transform": "AgnesiTransform",
+    "readout_types": [
+      "LinearReadoutBlock",
+      "NonLinearReadoutBlock"
+    ],
+    "atomic_inter_scale": 0.7735790610313416
+  },
+  {
+    "label": "mh-1__omat_pbe",
+    "model_class": "ScaleShiftMACE",
+    "heads": [
+      "matpes_r2scan",
+      "mp_pbe_refit_add",
+      "spice_wB97M",
+      "oc20_usemppbe",
+      "omol",
+      "omat_pbe"
+    ],
+    "r_max": 6.0,
+    "num_interactions": 2,
+    "num_elements": 89,
+    "pair_repulsion": true,
+    "pair_repulsion_fn": "ZBLBasis",
+    "total_params": 6439878,
+    "hidden_irreps": "512x0e+512x1o",
+    "radial_bessel": "BesselBasis",
+    "radial_cutoff": "PolynomialCutoff",
+    "distance_transform": "AgnesiTransform",
+    "readout_types": [
+      "LinearReadoutBlock",
+      "NonLinearReadoutBlock"
+    ],
+    "atomic_inter_scale": 0.7735790610313416
+  },
+  {
+    "label": "mh-0__mp_pbe_refit_add",
+    "model_class": "ScaleShiftMACE",
+    "heads": [
+      "rgd1_b3lyp",
+      "matpes_r2scan",
+      "mp_pbe_refit_add",
+      "omol",
+      "spice_wB97M",
+      "oc20_usemppbe",
+      "omat_pbe"
+    ],
+    "r_max": 6.0,
+    "num_interactions": 2,
+    "num_elements": 89,
+    "pair_repulsion": true,
+    "pair_repulsion_fn": "ZBLBasis",
+    "total_params": 9077038,
+    "hidden_irreps": "128x0e+128x1o",
+    "radial_bessel": "BesselBasis",
+    "radial_cutoff": "PolynomialCutoff",
+    "distance_transform": "AgnesiTransform",
+    "readout_types": [
+      "LinearReadoutBlock",
+      "NonLinearReadoutBlock"
+    ],
+    "atomic_inter_scale": 0.7735790610313416
+  },
+  {
+    "label": "mh-1__mp_pbe_refit_add",
+    "model_class": "ScaleShiftMACE",
+    "heads": [
+      "matpes_r2scan",
+      "mp_pbe_refit_add",
+      "spice_wB97M",
+      "oc20_usemppbe",
+      "omol",
+      "omat_pbe"
+    ],
+    "r_max": 6.0,
+    "num_interactions": 2,
+    "num_elements": 89,
+    "pair_repulsion": true,
+    "pair_repulsion_fn": "ZBLBasis",
+    "total_params": 6439878,
+    "hidden_irreps": "512x0e+512x1o",
+    "radial_bessel": "BesselBasis",
+    "radial_cutoff": "PolynomialCutoff",
+    "distance_transform": "AgnesiTransform",
+    "readout_types": [
+      "LinearReadoutBlock",
+      "NonLinearReadoutBlock"
+    ],
+    "atomic_inter_scale": 0.7735790610313416
+  }
+]

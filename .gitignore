@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.sync_state.json
+mace_colab_bundle.zip
+*.tmp

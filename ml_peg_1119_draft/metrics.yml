@@ -1,0 +1,22 @@
+# Metrics configuration for ddmms/ml-peg#1119 (0.70-1.30 V0 compression & tension EOS)
+metrics:
+  Compression P MAE:
+    good: 1.0
+    bad: 10.0
+    unit: "GPa"
+    tooltip: "Median absolute hydrostatic pressure error vs DFT across compressed volumes (0.70-0.90 V0)"
+  Unphysical Turning Points:
+    good: 0.0
+    bad: 10.0
+    unit: "%"
+    tooltip: "Share of elemental solids where hydrostatic pressure decreases under further compression (dP/dV > 0)"
+  Tensile Limit Error:
+    good: 0.5
+    bad: 5.0
+    unit: "GPa"
+    tooltip: "Median absolute error in the minimum (most negative) tensile pressure across 1.00-1.30 V0"
+  Tensile V/V0 Error:
+    good: 0.02
+    bad: 0.15
+    unit: null
+    tooltip: "Median absolute error in the volume fraction V/V0 at the tensile limit"
