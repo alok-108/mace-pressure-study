@@ -158,3 +158,27 @@ def test_quality_gate_blocks_bad_pr_and_pushes_valid_milestone(tmp_path: Path, m
     )
     assert res2["pr_committed"] is False
     assert "waiting for milestone" in res2["mlpeg_git"]
+
+
+def test_ingest_remote_colab_branch(tmp_path: Path) -> None:
+    bare = tmp_path / "study.git"
+    local = tmp_path / "local"
+    colab = tmp_path / "colab_vm"
+    _init_repo_with_remote(local, bare)
+    subprocess.run(["git", "-C", str(local), "push", "-u", "origin", "HEAD:main"], check=True, capture_output=True)
+    subprocess.run(["git", "clone", str(bare), str(colab)], check=True, capture_output=True)
+    subprocess.run(["git", "-C", str(colab), "config", "user.email", "c@example.com"], check=True)
+    subprocess.run(["git", "-C", str(colab), "config", "user.name", "Colab"], check=True)
+    subprocess.run(["git", "-C", str(colab), "checkout", "-b", "colab-shard0"], check=True, capture_output=True)
+    _write_complete_crystal(colab / "dft_pilot_gpaw", "Cu-FCC")
+    (colab / "dft_pilot_gpaw" / "bad_file.json").write_bytes(b"{bad")
+    subprocess.run(["git", "-C", str(colab), "add", "dft_pilot_gpaw"], check=True)
+    subprocess.run(["git", "-C", str(colab), "commit", "-m", "colab batch"], check=True, capture_output=True)
+    subprocess.run(["git", "-C", str(colab), "push", "-u", "origin", "colab-shard0"], check=True, capture_output=True)
+
+    from auto_sync import ingest_remote_branch
+    added = ingest_remote_branch(local, local / "dft_pilot_gpaw", remote="origin", branch="colab-shard0")
+    assert added == 18
+    assert not (local / "dft_pilot_gpaw" / "bad_file.json").exists()
+    # Second run is idempotent
+    assert ingest_remote_branch(local, local / "dft_pilot_gpaw", remote="origin", branch="colab-shard0") == 0

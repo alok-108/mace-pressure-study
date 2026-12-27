@@ -118,6 +118,50 @@ def ingest_colab_archives(
     return added
 
 
+def ingest_remote_branch(
+    study_dir: Path,
+    dft_dir: Path,
+    remote: str = "origin",
+    branch: str = "colab-shard0",
+) -> int:
+    """Fetch and safely merge validated DFT JSONs from a Colab push branch."""
+    if not (study_dir / ".git").exists():
+        return 0
+    rem = run_cmd(["git", "remote"], study_dir)
+    if remote not in rem.stdout.split():
+        return 0
+    ft = run_cmd(["git", "fetch", remote, branch], study_dir)
+    if ft.returncode != 0:
+        return 0
+    ls = run_cmd(["git", "ls-tree", "-r", "--name-only", f"{remote}/{branch}", "dft_pilot_gpaw"], study_dir)
+    if ls.returncode != 0:
+        return 0
+
+    dft_dir.mkdir(parents=True, exist_ok=True)
+    added = 0
+    for rel in ls.stdout.splitlines():
+        rel = rel.strip()
+        fname = Path(rel).name
+        if not JSON_NAME_RE.match(fname):
+            continue
+        dest = dft_dir / fname
+        if dest.exists():
+            continue
+        show = subprocess.run(
+            ["git", "show", f"{remote}/{branch}:{rel}"],
+            cwd=str(study_dir),
+            capture_output=True,
+            check=False,
+        )
+        if show.returncode != 0 or is_valid_dft_record(show.stdout) is None:
+            continue
+        tmp = dft_dir / f".{fname}.tmp"
+        tmp.write_bytes(show.stdout)
+        tmp.replace(dest)
+        added += 1
+    return added
+
+
 def scan_dft_dir(dft_dir: Path) -> tuple[dict[str, dict[str, list[dict]]], list[str], list[str]]:
     """Scan DFT JSONs and separate complete vs in-progress structures."""
     grouped: dict[str, dict[str, list[dict]]] = {}
@@ -249,12 +293,16 @@ def git_commit_and_push(
     commit_msg: str,
     push: bool,
     remote: str = "origin",
+    force_paths: list[str] | None = None,
 ) -> tuple[bool, str]:
     """Stage specified paths, commit only if changes exist, and optionally push."""
     if not (repo_dir / ".git").exists():
         return False, f"Not a git repo: {repo_dir}"
     for p in paths_to_add:
         run_cmd(["git", "add", p], repo_dir)
+    for fp in force_paths or []:
+        if (repo_dir / fp).exists():
+            run_cmd(["git", "add", "-f", fp], repo_dir)
     diff = run_cmd(["git", "diff", "--cached", "--quiet"], repo_dir)
     if diff.returncode == 0:
         return False, "No staged changes to commit"
@@ -290,6 +338,7 @@ def sync_once(
 
     dft_dir = study_dir / "dft_pilot_gpaw"
     ingested = ingest_colab_archives(downloads_dir, dft_dir, state)
+    ingested += ingest_remote_branch(study_dir, dft_dir, remote="origin", branch="colab-shard0")
     grouped, complete, in_progress = scan_dft_dir(dft_dir)
     ref_path = study_dir / "outputs" / "extreme_eos_reference.json"
     export_clean_reference(grouped, complete, ref_path)
@@ -337,6 +386,9 @@ def sync_once(
             ],
             f"feat(eos): update ml-peg#1119 benchmark ({len(complete)} complete DFT crystals)",
             push=push_mlpeg,
+            force_paths=[
+                "ml_peg/analysis/bulk_crystal/equation_of_state_extreme/reference_data/extreme_eos_reference.json"
+            ],
         )
         if pr_committed or "No staged changes" in pr_msg:
             state["last_pr_complete_count"] = len(complete)
