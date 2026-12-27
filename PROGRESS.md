@@ -2,7 +2,7 @@
 
 - **Complete crystals (`PBE` + `R2SCAN`, >=9 pts each):** `18`
 - **In-progress crystals:** `1`
-- **Valid DFT single points:** `399`
+- **Valid DFT single points:** `401`
 
 ## Complete Crystals
 
@@ -29,4 +29,4 @@
 
 ## In-Progress
 
-- `Al-Diamond`: PBE=9, R2SCAN=6
+- `Al-Diamond`: PBE=9, R2SCAN=8
