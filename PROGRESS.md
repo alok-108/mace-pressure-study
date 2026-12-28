@@ -1,8 +1,8 @@
 # Live Study Progress
 
-- **Complete crystals (`PBE` + `R2SCAN`, >=9 pts each):** `196`
-- **In-progress crystals:** `9`
-- **Valid DFT single points:** `3685`
+- **Complete crystals (`PBE` + `R2SCAN`, >=9 pts each):** `198`
+- **In-progress crystals:** `10`
+- **Valid DFT single points:** `3735`
 
 ## Complete Crystals
 
@@ -101,7 +101,9 @@
 | `Hf-FCC` | 9 | 9 | +66.04 | -18.25 |
 | `Hf-SC` | 9 | 9 | +48.13 | -12.98 |
 | `Hg-BCC` | 9 | 9 | +16.09 | -1.77 |
+| `Hg-Diamond` | 9 | 9 | -0.28 | -0.53 |
 | `Hg-FCC` | 9 | 9 | +5.50 | -1.76 |
+| `Hg-SC` | 9 | 9 | +20.71 | -1.96 |
 | `Ho-BCC` | 9 | 9 | +11.45 | -3.77 |
 | `Ho-FCC` | 9 | 9 | +9.69 | -3.37 |
 | `I-BCC` | 9 | 9 | +23.28 | -3.19 |
@@ -210,9 +212,10 @@
 - `Ce-Diamond`: PBE=9, R2SCAN=1
 - `Cs-Diamond`: PBE=9, R2SCAN=0
 - `Cs-SC`: PBE=9, R2SCAN=7
-- `Hg-Diamond`: PBE=9, R2SCAN=6
+- `Ho-Diamond`: PBE=9, R2SCAN=3
 - `I-FCC`: PBE=9, R2SCAN=1
 - `Se-FCC`: PBE=9, R2SCAN=0
 - `Sr-Diamond`: PBE=9, R2SCAN=3
-- `Tl-Diamond`: PBE=6, R2SCAN=0
+- `Ti-SC`: PBE=9, R2SCAN=7
+- `Tl-Diamond`: PBE=7, R2SCAN=0
 - `Yb-SC`: PBE=9, R2SCAN=1
