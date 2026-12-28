@@ -1,8 +1,8 @@
 # Live Study Progress
 
-- **Complete crystals (`PBE` + `R2SCAN`, >=9 pts each):** `175`
+- **Complete crystals (`PBE` + `R2SCAN`, >=9 pts each):** `176`
 - **In-progress crystals:** `9`
-- **Valid DFT single points:** `3301`
+- **Valid DFT single points:** `3317`
 
 ## Complete Crystals
 
@@ -173,6 +173,7 @@
 | `W-FCC` | 9 | 9 | +191.31 | -46.05 |
 | `Y-BCC` | 9 | 9 | +24.34 | -6.50 |
 | `Y-FCC` | 9 | 9 | +25.25 | -6.22 |
+| `Y-SC` | 9 | 9 | +15.96 | -4.71 |
 | `Yb-BCC` | 9 | 9 | +14.31 | -3.62 |
 | `Yb-FCC` | 9 | 9 | +12.53 | -3.58 |
 | `Zn-BCC` | 9 | 9 | +50.85 | -11.09 |
@@ -192,6 +193,6 @@
 - `Dy-SC`: PBE=9, R2SCAN=4
 - `I-FCC`: PBE=9, R2SCAN=1
 - `Se-FCC`: PBE=9, R2SCAN=0
-- `Sr-Diamond`: PBE=6, R2SCAN=0
-- `Y-SC`: PBE=8, R2SCAN=0
+- `Sr-Diamond`: PBE=9, R2SCAN=0
+- `Y-Diamond`: PBE=3, R2SCAN=0
 - `Yb-SC`: PBE=9, R2SCAN=1
