@@ -38,6 +38,32 @@ OUT_DIR.mkdir(parents=True, exist_ok=True)
 XSF_DIR = ROOT / "acwf_unaries"
 
 DEFAULT_TRAIN_STRUCTS = ["Al-FCC", "Cu-FCC", "Mg-FCC", "Mo-BCC"]
+EXTENDED_TRAIN_STRUCTS = [
+    "Al-FCC",
+    "Cu-FCC",
+    "Mg-FCC",
+    "Mo-BCC",
+    "W-BCC",
+    "Si-Diamond",
+    "Fe-BCC",
+    "Mn-FCC",
+    "Nd-BCC",
+    "Sm-SC",
+]
+REP_PLOT_STRUCTS = [
+    "Al-FCC",
+    "Al-BCC",
+    "Cu-FCC",
+    "Si-Diamond",
+    "W-BCC",
+    "Fe-BCC",
+    "Mn-FCC",
+    "Nd-BCC",
+    "Sm-SC",
+    "Au-FCC",
+    "C-Diamond",
+    "Ti-FCC",
+]
 DEFAULT_UNSEEN_PHASE_TEST = ["Al-BCC"]
 DEFAULT_UNSEEN_ELEM_TEST = [
     "Si-Diamond",
@@ -366,6 +392,7 @@ def main() -> None:
     heads = list(base_model.heads)
     z_table = mh0_calc.z_table
     cutoff = float(mh0_calc.r_max)
+    supported_z = {int(z) for z in z_table.zs}
 
     if args.teacher_smoke_test:
         print("Running smoke-test dataset via mh-1 (matpes_r2scan) as reference...")
@@ -376,18 +403,25 @@ def main() -> None:
         compressed_pool = [
             f for f in eval_frames_all if f.info["structure"] in DEFAULT_TRAIN_STRUCTS and f.info["v_frac"] <= 0.90
         ]
+        compressed_ext_pool = list(compressed_pool)
         replay_pool = [f for f in ambient_frames if f.info["structure"] in DEFAULT_TRAIN_STRUCTS]
         epochs = min(args.epochs, 20)
     elif args.dft_dir is not None:
         all_dft = load_gpaw_dft_dataset(args.dft_dir, args.xc)
+        all_dft = [f for f in all_dft if {int(z) for z in f.get_atomic_numbers()}.issubset(supported_z)]
         if not all_dft:
-            raise FileNotFoundError(f"No GPAW JSONs found in {args.dft_dir} for xc={args.xc}")
+            raise FileNotFoundError(f"No supported GPAW JSONs found in {args.dft_dir} for xc={args.xc}")
         eval_frames_all = all_dft
         ambient_frames = [f for f in all_dft if 0.85 <= f.info["v_frac"] <= 1.15]
         compressed_pool = [
             f for f in all_dft if f.info["structure"] in DEFAULT_TRAIN_STRUCTS and f.info["v_frac"] <= 0.90
         ]
-        replay_pool = [f for f in ambient_frames if f.info["structure"] in DEFAULT_TRAIN_STRUCTS]
+        compressed_ext_pool = [
+            f for f in all_dft if f.info["structure"] in EXTENDED_TRAIN_STRUCTS and f.info["v_frac"] <= 0.90
+        ]
+        replay_pool = [f for f in ambient_frames if f.info["structure"] in EXTENDED_TRAIN_STRUCTS]
+        if not replay_pool:
+            replay_pool = [f for f in ambient_frames if f.info["structure"] in DEFAULT_TRAIN_STRUCTS]
         epochs = args.epochs
     else:
         raise SystemExit("Pass either --teacher-smoke-test or --dft-dir <path>")
@@ -417,12 +451,13 @@ def main() -> None:
     base_amb = eval_frames(base_dev, z_table, cutoff, heads, ambient_frames, "matpes_r2scan", device=device)
     base_omat = eval_frames(base_dev, z_table, cutoff, heads, eval_frames_all, "omat_pbe", device=device)
 
-    # Build ambient self-replay pseudo-labels on training structures for cross-head retention test
+    # Build joint ambient + compressed self-replay pseudo-labels so omat_pbe retains high-pressure behavior
+    omat_source_pool = list(replay_pool) + list(compressed_ext_pool)
     omat_self_replay: list[Atoms] = []
-    if replay_pool:
-        omat_data_all = atoms_to_atomic_data(replay_pool, z_table, cutoff, heads, head_name="omat_pbe")
+    if omat_source_pool:
+        omat_data_all = atoms_to_atomic_data(omat_source_pool, z_table, cutoff, heads, head_name="omat_pbe")
         oloader = torch_geometric.dataloader.DataLoader(omat_data_all, batch_size=32, shuffle=False)
-        for batch_o, at_chunk_idx in zip(oloader, range(0, len(replay_pool), 32)):
+        for batch_o, at_chunk_idx in zip(oloader, range(0, len(omat_source_pool), 32)):
             b_o = batch_o.to(device)
             bdict_o = {k: (v.double() if torch.is_floating_point(v) else v) for k, v in b_o.to_dict().items()}
             o_out = base_dev(bdict_o, compute_force=True, compute_stress=True, training=False)
@@ -431,7 +466,7 @@ def main() -> None:
             ptr = b_o["ptr"].detach().cpu().numpy()
             fs_o = o_out["forces"].detach().cpu().numpy()
             for j in range(len(es_o)):
-                src_at = replay_pool[at_chunk_idx + j].copy()
+                src_at = omat_source_pool[at_chunk_idx + j].copy()
                 src_at.info["REF_energy"] = float(es_o[j])
                 s33 = ss_o[j]
                 src_at.info["REF_stress"] = np.array([s33[0, 0], s33[1, 1], s33[2, 2], s33[1, 2], s33[0, 2], s33[0, 1]], dtype=float)
@@ -443,19 +478,23 @@ def main() -> None:
     curve_frames = {"baseline_mh0": base_r2}
 
     configs = [
-        ("readout1_N4_replay", "readout_1_only", 4, True, 4e-3, False),
-        ("readout1_N12_replay", "readout_1_only", 12, True, 4e-3, False),
-        ("readouts_N12_replay", "readouts_all", 12, True, 4e-3, False),
-        ("lastblk_N12_replay", "last_block_plus_readouts", 12, True, 2e-4, False),
-        ("full_N12_replay", "full_model", 12, True, 1e-4, False),
-        ("full_N12_multihead", "full_model", 12, True, 1e-4, True),
+        ("readout1_N4_replay", "readout_1_only", compressed_pool, 4, True, 4e-3, False),
+        ("readout1_N12_replay", "readout_1_only", compressed_pool, 12, True, 4e-3, False),
+        ("readouts_N12_replay", "readouts_all", compressed_pool, 12, True, 4e-3, False),
+        ("lastblk_N12_replay", "last_block_plus_readouts", compressed_pool, 12, True, 2e-4, False),
+        ("lastblk_N12_joint_mh", "last_block_plus_readouts", compressed_pool, 12, True, 2e-4, True),
+        ("full_N12_replay", "full_model", compressed_pool, 12, True, 1e-4, False),
+        ("full_N12_joint_mh", "full_model", compressed_pool, 12, True, 1e-4, True),
+        ("full_N30_joint_mh", "full_model", compressed_ext_pool, 30, True, 1e-4, True),
+        ("full_N50_joint_mh", "full_model", compressed_ext_pool, 50, True, 1e-4, True),
     ]
 
     rng = np.random.default_rng(42)
-    for label, scope, n_comp, use_replay, lr, use_omat_replay in configs:
+    per_crystal_dfs: dict[str, pd.DataFrame] = {"baseline_mh0": base_r2}
+    for label, scope, src_pool, n_comp, use_replay, lr, use_omat_replay in configs:
         t0 = time.time()
-        idx = rng.choice(len(compressed_pool), size=min(n_comp, len(compressed_pool)), replace=False)
-        train_sub = [compressed_pool[i] for i in idx]
+        idx = rng.choice(len(src_pool), size=min(n_comp, len(src_pool)), replace=False)
+        train_sub = [src_pool[i] for i in idx]
         replay_sub = replay_pool if use_replay else []
         run_finetune._omat_replay_frames = omat_self_replay if use_omat_replay else None
         ft_model = run_finetune(
@@ -479,16 +518,24 @@ def main() -> None:
         row = summarize_eval(pd.concat([ev_r2, ev_amb]).drop_duplicates(subset=["structure", "v_frac"]), base_amb, label, omat_drift)
         row["elapsed_s"] = round(time.time() - t0, 1)
         results.append(row)
-        if label in ("readout1_N12_replay", "readouts_N12_replay", "full_N12_replay", "full_N12_multihead"):
+        per_crystal_dfs[label] = ev_r2
+        if label in ("readouts_N12_replay", "lastblk_N12_joint_mh", "full_N12_joint_mh", "full_N30_joint_mh", "full_N50_joint_mh"):
             curve_frames[label] = ev_r2
         print("Finished:", row, flush=True)
 
-    # Save per-structure P(V) comparison plot across all DFT crystals
-    structs_present = sorted(base_r2["structure"].unique())
-    ncols = min(3, len(structs_present))
-    nrows = int(np.ceil(len(structs_present) / ncols))
-    fig_c, axes = plt.subplots(nrows, ncols, figsize=(4.5 * ncols, 3.6 * nrows), dpi=150, squeeze=False)
-    for ax, sname in zip(axes.ravel(), structs_present):
+    # Plot 12 representative crystals (safe pixel size regardless of total DFT crystal count)
+    all_avail = sorted(base_r2["structure"].unique())
+    plot_structs = [s for s in REP_PLOT_STRUCTS if s in all_avail]
+    if len(plot_structs) < 12:
+        for s in all_avail:
+            if s not in plot_structs:
+                plot_structs.append(s)
+            if len(plot_structs) >= 12:
+                break
+    ncols = min(4, len(plot_structs))
+    nrows = int(np.ceil(len(plot_structs) / ncols))
+    fig_c, axes = plt.subplots(nrows, ncols, figsize=(4.3 * ncols, 3.4 * nrows), dpi=150, squeeze=False)
+    for ax, sname in zip(axes.ravel(), plot_structs):
         ref_sub = base_r2[base_r2["structure"] == sname].sort_values("v_frac")
         ax.plot(ref_sub["v_frac"], ref_sub["ref_p_gpa"], "k-o", ms=3.5, lw=1.8, label="GPAW R2SCAN")
         for cname, cdf in curve_frames.items():
@@ -499,11 +546,30 @@ def main() -> None:
         ax.set_xlabel("V / V_ref")
         ax.set_ylabel("P (GPa)")
         ax.grid(alpha=0.25)
-        ax.legend(fontsize=6.5)
-    for ax in axes.ravel()[len(structs_present):]:
+        ax.legend(fontsize=6.0)
+    for ax in axes.ravel()[len(plot_structs):]:
         ax.axis("off")
     fig_c.tight_layout()
     fig_c.savefig(OUT_DIR / "eos_curves_comparison.png")
+
+    # Export per-crystal compression MAE comparison across key models
+    pc_rows = []
+    for run_tag, df_ev in per_crystal_dfs.items():
+        comp_sub = df_ev[df_ev["v_frac"] <= 0.90]
+        for sname, sgrp in comp_sub.groupby("structure"):
+            all_sub = df_ev[(df_ev["structure"] == sname) & (df_ev["v_frac"] <= 1.00)].sort_values("v_frac")
+            flips = int(np.sum(np.diff(all_sub["pred_p_gpa"].to_numpy()) > 0))
+            p070 = all_sub[all_sub["v_frac"] == 0.70]["pred_p_gpa"]
+            pc_rows.append(
+                {
+                    "run": run_tag,
+                    "structure": sname,
+                    "comp_p_mae_gpa": round(float(sgrp["p_err_gpa"].mean()), 3),
+                    "p_070_gpa": round(float(p070.iloc[0]), 2) if len(p070) else None,
+                    "sign_flips": flips,
+                }
+            )
+    pd.DataFrame(pc_rows).to_csv(OUT_DIR / "per_crystal_ablation.csv", index=False)
 
     res_df = pd.DataFrame(results)
     res_df.to_csv(OUT_DIR / "ablation_summary.csv", index=False)
