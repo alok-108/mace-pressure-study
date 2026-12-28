@@ -2,7 +2,7 @@
 
 - **Complete crystals (`PBE` + `R2SCAN`, >=9 pts each):** `179`
 - **In-progress crystals:** `9`
-- **Valid DFT single points:** `3377`
+- **Valid DFT single points:** `3386`
 
 ## Complete Crystals
 
@@ -193,9 +193,9 @@
 - `Ce-Diamond`: PBE=9, R2SCAN=1
 - `Cs-Diamond`: PBE=9, R2SCAN=0
 - `Cs-SC`: PBE=9, R2SCAN=7
-- `Er-Diamond`: PBE=9, R2SCAN=7
+- `Er-Diamond`: PBE=9, R2SCAN=8
 - `I-FCC`: PBE=9, R2SCAN=1
 - `Se-FCC`: PBE=9, R2SCAN=0
 - `Sr-Diamond`: PBE=9, R2SCAN=1
-- `W-Diamond`: PBE=5, R2SCAN=0
+- `W-Diamond`: PBE=9, R2SCAN=4
 - `Yb-SC`: PBE=9, R2SCAN=1
