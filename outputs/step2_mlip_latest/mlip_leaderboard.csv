@@ -1,9 +1,9 @@
 model,xc,n_crystals,skipped_z,comp_p_mae_median_gpa,comp_p_mae_mean_gpa,turning_points_pct,turning_crystals,tensile_limit_mae_median_gpa
-mace-matpes-r2scan-0,R2SCAN,269,0,4.194,10.83,8.55,23,1.123
-mh-0__matpes_r2scan,R2SCAN,269,0,5.026,66.088,14.5,39,1.389
-mh-1__matpes_r2scan,R2SCAN,269,0,3.653,1236.464,10.78,29,0.754
-mace-matpes-pbe-0,PBE,279,0,4.565,8.84,5.73,16,0.926
-mh-0__omat_pbe,PBE,279,0,3.735,62.464,12.54,35,1.132
-mh-1__omat_pbe,PBE,279,0,4.035,1054.972,11.83,33,0.567
-medium-omat-0,PBE,279,0,2.769,20.228,2.87,8,0.586
-medium-mpa-0,PBE,279,0,3.245,13.44,7.53,21,0.989
+mace-matpes-r2scan-0,R2SCAN,280,0,4.203,10.625,8.93,25,1.134
+mh-0__matpes_r2scan,R2SCAN,280,0,4.822,63.75,14.64,41,1.388
+mh-1__matpes_r2scan,R2SCAN,280,0,3.638,1222.45,11.43,32,0.776
+mace-matpes-pbe-0,PBE,284,0,4.42,8.851,5.99,17,0.901
+mh-0__omat_pbe,PBE,284,0,3.727,61.51,13.38,38,1.133
+mh-1__omat_pbe,PBE,284,0,3.982,1067.66,12.32,35,0.575
+medium-omat-0,PBE,284,0,2.838,20.179,3.52,10,0.6
+medium-mpa-0,PBE,284,0,3.236,13.488,8.1,23,1.004

@@ -53,6 +53,25 @@ def load_complete_dft_frames(dft_dir: Path, xc: str) -> tuple[dict[str, list], i
     return complete, len(complete)
 
 
+def summarize_model_rows(label: str, xc: str, pc_rows: list[dict], skipped: int = 0) -> dict:
+    """Aggregate ml-peg summary metrics from per-crystal evaluation rows."""
+    comp_maes = [float(r["comp_p_mae_gpa"]) for r in pc_rows if np.isfinite(float(r["comp_p_mae_gpa"]))]
+    tens_errs = [float(r["tensile_limit_err_gpa"]) for r in pc_rows if np.isfinite(float(r["tensile_limit_err_gpa"]))]
+    turning_count = sum(1 for r in pc_rows if int(r["turning_flips"]) > 0)
+    n_eval = len(pc_rows)
+    return {
+        "model": label,
+        "xc": xc,
+        "n_crystals": n_eval,
+        "skipped_z": skipped,
+        "comp_p_mae_median_gpa": round(float(np.median(comp_maes)), 3),
+        "comp_p_mae_mean_gpa": round(float(np.mean(comp_maes)), 3),
+        "turning_points_pct": round(100.0 * turning_count / max(1, n_eval), 2),
+        "turning_crystals": turning_count,
+        "tensile_limit_mae_median_gpa": round(float(np.median(tens_errs)), 3),
+    }
+
+
 def evaluate_model(
     label: str,
     model_name: str,
@@ -109,8 +128,6 @@ def evaluate_model(
         )
 
     pc_rows: list[dict] = []
-    comp_maes, tens_errs = [], []
-    turning_count = 0
     for sname, pts in sorted(per_struct.items()):
         pts.sort(key=lambda x: x[0])
         vfs = np.array([p[0] for p in pts])
@@ -124,12 +141,6 @@ def evaluate_model(
 
         le1 = ml_p[vfs <= 1.00]
         flips = int(np.sum(np.diff(le1) > 0))
-        if flips > 0:
-            turning_count += 1
-        if np.isfinite(comp_mae):
-            comp_maes.append(comp_mae)
-        if np.isfinite(tens_err):
-            tens_errs.append(tens_err)
 
         pc_rows.append(
             {
@@ -144,18 +155,7 @@ def evaluate_model(
             }
         )
 
-    n_eval = len(per_struct)
-    summary = {
-        "model": label,
-        "xc": xc,
-        "n_crystals": n_eval,
-        "skipped_z": skipped,
-        "comp_p_mae_median_gpa": round(float(np.median(comp_maes)), 3),
-        "comp_p_mae_mean_gpa": round(float(np.mean(comp_maes)), 3),
-        "turning_points_pct": round(100.0 * turning_count / max(1, n_eval), 2),
-        "turning_crystals": turning_count,
-        "tensile_limit_mae_median_gpa": round(float(np.median(tens_errs)), 3),
-    }
+    summary = summarize_model_rows(label, xc, pc_rows, skipped=skipped)
     return summary, pc_rows
 
 
@@ -163,6 +163,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--dft-dir", type=Path, default=ROOT / "dft_pilot_gpaw")
     parser.add_argument("--device", type=str, default="auto")
+    parser.add_argument("--incremental", action="store_true", help="Reuse cached mlip_per_crystal.csv rows.")
     args = parser.parse_args()
 
     device = ("cuda" if torch.cuda.is_available() else "cpu") if args.device == "auto" else args.device
@@ -171,6 +172,14 @@ def main() -> None:
     pbe_crystals, n_pbe = load_complete_dft_frames(args.dft_dir, "PBE")
     r2_crystals, n_r2 = load_complete_dft_frames(args.dft_dir, "R2SCAN")
     print(f"Loaded complete crystals: PBE={n_pbe}, R2SCAN={n_r2}")
+
+    existing_by_key: dict[tuple[str, str], dict[str, dict]] = defaultdict(dict)
+    pc_path = OUT_DIR / "mlip_per_crystal.csv"
+    if args.incremental and pc_path.exists():
+        prev_df = pd.read_csv(pc_path)
+        for row in prev_df.to_dict(orient="records"):
+            existing_by_key[(str(row["model"]), str(row["xc"]))][str(row["structure"])] = row
+        print(f"Incremental mode: loaded {len(prev_df)} cached per-crystal rows.")
 
     specs = [
         ("mace-matpes-r2scan-0", "mace-matpes-r2scan-0", None, "R2SCAN", r2_crystals),
@@ -187,11 +196,19 @@ def main() -> None:
     for label, mname, hname, xc, crys in specs:
         if not crys:
             continue
-        print(f"Evaluating {label} ({xc}, {len(crys)} crystals)...", flush=True)
+        cached = existing_by_key.get((label, xc), {})
+        todo_crys = {k: v for k, v in crys.items() if k not in cached} if args.incremental else crys
+        print(f"Evaluating {label} ({xc}, todo={len(todo_crys)}/{len(crys)} crystals)...", flush=True)
         try:
-            summ, pc = evaluate_model(label, mname, hname, xc, crys, device)
+            merged = {k: cached[k] for k in crys if k in cached}
+            if todo_crys:
+                _, new_pc = evaluate_model(label, mname, hname, xc, todo_crys, device)
+                for row in new_pc:
+                    merged[str(row["structure"])] = row
+            merged_rows = [merged[k] for k in sorted(merged)]
+            summ = summarize_model_rows(label, xc, merged_rows)
             lb_rows.append(summ)
-            all_pc.extend(pc)
+            all_pc.extend(merged_rows)
             print(" ->", summ, flush=True)
         except Exception as exc:
             print(f" [WARN] {label} failed: {exc}", flush=True)

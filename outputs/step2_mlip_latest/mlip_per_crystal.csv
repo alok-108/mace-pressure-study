@@ -44,7 +44,9 @@ mace-matpes-r2scan-0,R2SCAN,Cd-Diamond,0.7644,0.2157,12.951,14.446,0
 mace-matpes-r2scan-0,R2SCAN,Cd-FCC,0.915,0.6284,37.964,39.059,0
 mace-matpes-r2scan-0,R2SCAN,Cd-SC,1.0659,0.1325,26.851,28.917,0
 mace-matpes-r2scan-0,R2SCAN,Ce-BCC,9.6173,4.6754,25.95,40.636,0
+mace-matpes-r2scan-0,R2SCAN,Ce-Diamond,5.0525,1.303,67.744,56.649,0
 mace-matpes-r2scan-0,R2SCAN,Ce-FCC,8.499,4.4066,30.982,31.904,0
+mace-matpes-r2scan-0,R2SCAN,Ce-SC,6.7765,4.1038,55.064,63.59,0
 mace-matpes-r2scan-0,R2SCAN,Co-BCC,6.7133,10.5915,191.411,197.837,0
 mace-matpes-r2scan-0,R2SCAN,Co-Diamond,5.7727,14.9848,98.149,100.414,0
 mace-matpes-r2scan-0,R2SCAN,Co-FCC,22.1186,15.7964,203.884,235.08,0
@@ -100,6 +102,8 @@ mace-matpes-r2scan-0,R2SCAN,Ho-Diamond,14.5666,6.5629,36.199,47.727,0
 mace-matpes-r2scan-0,R2SCAN,Ho-FCC,2.4037,0.7568,9.686,15.457,0
 mace-matpes-r2scan-0,R2SCAN,Ho-SC,5.5357,1.3772,6.582,14.615,0
 mace-matpes-r2scan-0,R2SCAN,I-BCC,3.0664,1.0064,23.277,18.727,0
+mace-matpes-r2scan-0,R2SCAN,I-FCC,1.3077,1.6631,24.262,24.367,0
+mace-matpes-r2scan-0,R2SCAN,I-SC,4.5867,0.7575,21.977,15.576,0
 mace-matpes-r2scan-0,R2SCAN,In-BCC,1.4639,0.0642,28.78,25.016,0
 mace-matpes-r2scan-0,R2SCAN,In-Diamond,1.0084,0.0518,17.79,18.538,0
 mace-matpes-r2scan-0,R2SCAN,In-FCC,1.4584,0.384,28.759,24.047,0
@@ -117,6 +121,7 @@ mace-matpes-r2scan-0,R2SCAN,La-Diamond,1.4071,1.2223,42.651,42.913,0
 mace-matpes-r2scan-0,R2SCAN,La-FCC,1.4242,1.0807,14.406,17.258,0
 mace-matpes-r2scan-0,R2SCAN,La-SC,0.4162,1.7419,15.978,17.298,0
 mace-matpes-r2scan-0,R2SCAN,Li-BCC,1.0107,0.2895,10.023,8.469,0
+mace-matpes-r2scan-0,R2SCAN,Li-Diamond,0.7181,0.5322,3.666,1.692,1
 mace-matpes-r2scan-0,R2SCAN,Li-FCC,1.7652,0.3695,9.898,8.44,0
 mace-matpes-r2scan-0,R2SCAN,Li-SC,1.9406,0.1626,8.602,6.917,0
 mace-matpes-r2scan-0,R2SCAN,Lu-BCC,4.0136,0.14,27.014,24.403,0
@@ -208,6 +213,7 @@ mace-matpes-r2scan-0,R2SCAN,Sc-FCC,2.1113,0.0258,33.359,33.973,0
 mace-matpes-r2scan-0,R2SCAN,Sc-SC,0.9017,1.5142,20.949,23.01,0
 mace-matpes-r2scan-0,R2SCAN,Se-BCC,6.2737,5.6648,58.278,42.515,0
 mace-matpes-r2scan-0,R2SCAN,Se-Diamond,4.1312,1.819,27.119,22.008,0
+mace-matpes-r2scan-0,R2SCAN,Se-FCC,7.8481,7.5042,56.228,39.18,0
 mace-matpes-r2scan-0,R2SCAN,Se-SC,7.5176,1.0393,55.359,41.178,0
 mace-matpes-r2scan-0,R2SCAN,Si-BCC,2.4017,0.6542,64.601,71.978,0
 mace-matpes-r2scan-0,R2SCAN,Si-Diamond,3.4154,1.0423,66.448,60.731,0
@@ -230,7 +236,9 @@ mace-matpes-r2scan-0,R2SCAN,Ta-Diamond,3.6146,3.134,41.431,39.833,0
 mace-matpes-r2scan-0,R2SCAN,Ta-FCC,8.4837,0.6939,123.311,110.053,0
 mace-matpes-r2scan-0,R2SCAN,Ta-SC,3.5123,0.1425,98.086,91.415,0
 mace-matpes-r2scan-0,R2SCAN,Tb-BCC,3.1943,0.2414,9.753,13.413,0
+mace-matpes-r2scan-0,R2SCAN,Tb-Diamond,17.6233,18.8454,77.9,45.179,0
 mace-matpes-r2scan-0,R2SCAN,Tb-FCC,4.6191,1.6659,9.218,16.388,0
+mace-matpes-r2scan-0,R2SCAN,Tb-SC,14.2204,2.0316,5.198,21.02,0
 mace-matpes-r2scan-0,R2SCAN,Te-BCC,4.3773,0.3712,45.305,52.513,0
 mace-matpes-r2scan-0,R2SCAN,Te-Diamond,2.2203,0.9231,19.32,15.63,0
 mace-matpes-r2scan-0,R2SCAN,Te-FCC,6.1117,0.9395,43.75,51.037,0
@@ -244,7 +252,9 @@ mace-matpes-r2scan-0,R2SCAN,Tl-Diamond,0.4927,0.3427,10.164,11.452,0
 mace-matpes-r2scan-0,R2SCAN,Tl-FCC,0.7471,0.3773,22.972,23.166,0
 mace-matpes-r2scan-0,R2SCAN,Tl-SC,0.7222,0.1149,17.386,18.391,0
 mace-matpes-r2scan-0,R2SCAN,Tm-BCC,1.1394,0.9166,12.758,10.632,0
+mace-matpes-r2scan-0,R2SCAN,Tm-Diamond,0.6207,0.898,0.417,1.86,0
 mace-matpes-r2scan-0,R2SCAN,Tm-FCC,2.1892,1.9303,11.293,9.51,0
+mace-matpes-r2scan-0,R2SCAN,Tm-SC,2.5585,0.2017,7.606,10.395,0
 mace-matpes-r2scan-0,R2SCAN,V-BCC,8.5818,7.0812,124.087,135.279,0
 mace-matpes-r2scan-0,R2SCAN,V-Diamond,5.9261,4.2731,41.175,44.422,0
 mace-matpes-r2scan-0,R2SCAN,V-FCC,11.2037,10.576,120.212,109.809,0
@@ -258,6 +268,7 @@ mace-matpes-r2scan-0,R2SCAN,Y-Diamond,2.2235,0.3477,3.076,4.487,0
 mace-matpes-r2scan-0,R2SCAN,Y-FCC,2.4437,0.1705,25.248,25.013,0
 mace-matpes-r2scan-0,R2SCAN,Y-SC,1.411,1.1713,15.96,13.766,0
 mace-matpes-r2scan-0,R2SCAN,Yb-BCC,1.2573,0.4654,14.314,11.733,0
+mace-matpes-r2scan-0,R2SCAN,Yb-Diamond,0.3794,0.4869,1.164,0.9,1
 mace-matpes-r2scan-0,R2SCAN,Yb-FCC,1.4814,0.086,12.53,9.25,0
 mace-matpes-r2scan-0,R2SCAN,Yb-SC,0.411,0.8154,7.55,6.671,0
 mace-matpes-r2scan-0,R2SCAN,Zn-BCC,4.1451,0.0059,50.851,49.236,0
@@ -313,7 +324,9 @@ mh-0__matpes_r2scan,R2SCAN,Cd-Diamond,1.8525,1.1399,12.951,15.609,0
 mh-0__matpes_r2scan,R2SCAN,Cd-FCC,1.4654,2.1018,37.964,39.609,0
 mh-0__matpes_r2scan,R2SCAN,Cd-SC,2.21,1.6945,26.851,29.383,0
 mh-0__matpes_r2scan,R2SCAN,Ce-BCC,11.868,0.3374,25.95,54.266,0
+mh-0__matpes_r2scan,R2SCAN,Ce-Diamond,3.6354,2.5964,67.744,57.494,0
 mh-0__matpes_r2scan,R2SCAN,Ce-FCC,11.5689,0.7813,30.982,41.99,0
+mh-0__matpes_r2scan,R2SCAN,Ce-SC,3.2486,2.2101,55.064,59.715,0
 mh-0__matpes_r2scan,R2SCAN,Co-BCC,11.3586,12.1033,191.411,203.235,0
 mh-0__matpes_r2scan,R2SCAN,Co-Diamond,8.6092,8.5156,98.149,78.91,0
 mh-0__matpes_r2scan,R2SCAN,Co-FCC,19.8525,15.2428,203.884,231.22,0
@@ -369,6 +382,8 @@ mh-0__matpes_r2scan,R2SCAN,Ho-Diamond,77.0715,12.2507,36.199,118.201,0
 mh-0__matpes_r2scan,R2SCAN,Ho-FCC,2.1639,0.7361,9.686,11.755,0
 mh-0__matpes_r2scan,R2SCAN,Ho-SC,2.0237,3.1627,6.582,7.354,0
 mh-0__matpes_r2scan,R2SCAN,I-BCC,1.111,0.6919,23.277,21.571,0
+mh-0__matpes_r2scan,R2SCAN,I-FCC,0.5709,0.7073,24.262,24.422,0
+mh-0__matpes_r2scan,R2SCAN,I-SC,1.4973,0.073,21.977,18.982,0
 mh-0__matpes_r2scan,R2SCAN,In-BCC,0.9078,0.9617,28.78,30.037,0
 mh-0__matpes_r2scan,R2SCAN,In-Diamond,0.969,0.9432,17.79,18.158,0
 mh-0__matpes_r2scan,R2SCAN,In-FCC,1.7418,1.3066,28.759,32.742,0
@@ -386,6 +401,7 @@ mh-0__matpes_r2scan,R2SCAN,La-Diamond,2.4761,2.0798,42.651,45.433,0
 mh-0__matpes_r2scan,R2SCAN,La-FCC,1.8426,0.9757,14.406,18.39,0
 mh-0__matpes_r2scan,R2SCAN,La-SC,1.5436,0.2871,15.978,14.277,0
 mh-0__matpes_r2scan,R2SCAN,Li-BCC,0.5119,0.4413,10.023,9.44,0
+mh-0__matpes_r2scan,R2SCAN,Li-Diamond,0.4711,0.0142,3.666,3.013,0
 mh-0__matpes_r2scan,R2SCAN,Li-FCC,0.6313,0.5023,9.898,9.344,0
 mh-0__matpes_r2scan,R2SCAN,Li-SC,0.9189,0.2602,8.602,7.669,0
 mh-0__matpes_r2scan,R2SCAN,Lu-BCC,3.4081,0.0154,27.014,23.519,0
@@ -477,6 +493,7 @@ mh-0__matpes_r2scan,R2SCAN,Sc-FCC,1.8091,0.0554,33.359,31.185,0
 mh-0__matpes_r2scan,R2SCAN,Sc-SC,5.0262,0.0645,20.949,12.034,0
 mh-0__matpes_r2scan,R2SCAN,Se-BCC,16.07,0.1259,58.278,7.788,1
 mh-0__matpes_r2scan,R2SCAN,Se-Diamond,6.2,1.032,27.119,14.817,0
+mh-0__matpes_r2scan,R2SCAN,Se-FCC,16.4539,0.6542,56.228,5.773,2
 mh-0__matpes_r2scan,R2SCAN,Se-SC,5.5556,0.0886,55.359,40.532,0
 mh-0__matpes_r2scan,R2SCAN,Si-BCC,4.9721,0.036,64.601,71.528,0
 mh-0__matpes_r2scan,R2SCAN,Si-Diamond,1.6197,0.3018,66.448,63.306,0
@@ -499,7 +516,9 @@ mh-0__matpes_r2scan,R2SCAN,Ta-Diamond,6.8662,3.3535,41.431,50.585,0
 mh-0__matpes_r2scan,R2SCAN,Ta-FCC,9.2751,0.4602,123.311,101.286,0
 mh-0__matpes_r2scan,R2SCAN,Ta-SC,7.7788,2.016,98.086,83.767,0
 mh-0__matpes_r2scan,R2SCAN,Tb-BCC,6.0107,0.4813,9.753,17.964,0
+mh-0__matpes_r2scan,R2SCAN,Tb-Diamond,25.2811,9.2205,77.9,83.324,0
 mh-0__matpes_r2scan,R2SCAN,Tb-FCC,4.7885,0.3349,9.218,12.016,1
+mh-0__matpes_r2scan,R2SCAN,Tb-SC,18.1462,3.216,5.198,35.005,0
 mh-0__matpes_r2scan,R2SCAN,Te-BCC,5.2658,0.5556,45.305,29.943,0
 mh-0__matpes_r2scan,R2SCAN,Te-Diamond,4.4545,0.1129,19.32,11.613,0
 mh-0__matpes_r2scan,R2SCAN,Te-FCC,4.8556,0.3832,43.75,32.883,0
@@ -513,7 +532,9 @@ mh-0__matpes_r2scan,R2SCAN,Tl-Diamond,0.3382,0.5853,10.164,9.914,0
 mh-0__matpes_r2scan,R2SCAN,Tl-FCC,1.9718,1.1003,22.972,24.642,0
 mh-0__matpes_r2scan,R2SCAN,Tl-SC,2.2841,0.7832,17.386,19.46,0
 mh-0__matpes_r2scan,R2SCAN,Tm-BCC,1.5865,0.2582,12.758,9.667,1
+mh-0__matpes_r2scan,R2SCAN,Tm-Diamond,0.5437,0.8678,0.417,1.767,0
 mh-0__matpes_r2scan,R2SCAN,Tm-FCC,0.5002,0.3856,11.293,10.91,0
+mh-0__matpes_r2scan,R2SCAN,Tm-SC,2.1243,2.3342,7.606,5.553,0
 mh-0__matpes_r2scan,R2SCAN,V-BCC,4.3958,2.6944,124.087,128.428,0
 mh-0__matpes_r2scan,R2SCAN,V-Diamond,145.4544,1.144,41.175,453.661,2
 mh-0__matpes_r2scan,R2SCAN,V-FCC,20.8329,3.3834,120.212,84.239,0
@@ -527,6 +548,7 @@ mh-0__matpes_r2scan,R2SCAN,Y-Diamond,2.6211,0.8661,3.076,6.437,0
 mh-0__matpes_r2scan,R2SCAN,Y-FCC,2.7311,0.5033,25.248,26.47,0
 mh-0__matpes_r2scan,R2SCAN,Y-SC,4.0136,0.726,15.96,11.714,0
 mh-0__matpes_r2scan,R2SCAN,Yb-BCC,1.3754,1.0742,14.314,15.46,0
+mh-0__matpes_r2scan,R2SCAN,Yb-Diamond,0.4535,0.4643,1.164,1.608,1
 mh-0__matpes_r2scan,R2SCAN,Yb-FCC,0.5589,0.634,12.53,13.821,0
 mh-0__matpes_r2scan,R2SCAN,Yb-SC,1.95,1.0517,7.55,10.089,0
 mh-0__matpes_r2scan,R2SCAN,Zn-BCC,4.1012,2.8692,50.851,55.324,0
@@ -582,7 +604,9 @@ mh-1__matpes_r2scan,R2SCAN,Cd-Diamond,0.1322,0.128,12.951,13.376,0
 mh-1__matpes_r2scan,R2SCAN,Cd-FCC,3.6149,0.5553,37.964,47.315,0
 mh-1__matpes_r2scan,R2SCAN,Cd-SC,1.5663,0.1406,26.851,30.081,0
 mh-1__matpes_r2scan,R2SCAN,Ce-BCC,7.2917,4.6295,25.95,43.874,0
+mh-1__matpes_r2scan,R2SCAN,Ce-Diamond,17.7701,2.7501,67.744,100.408,0
 mh-1__matpes_r2scan,R2SCAN,Ce-FCC,13.0019,4.9086,30.982,58.903,0
+mh-1__matpes_r2scan,R2SCAN,Ce-SC,21.0504,5.3552,55.064,95.197,0
 mh-1__matpes_r2scan,R2SCAN,Co-BCC,14.4887,16.4507,191.411,191.199,0
 mh-1__matpes_r2scan,R2SCAN,Co-Diamond,6.0922,11.7628,98.149,89.82,0
 mh-1__matpes_r2scan,R2SCAN,Co-FCC,17.3906,18.6571,203.884,211.415,0
@@ -638,6 +662,8 @@ mh-1__matpes_r2scan,R2SCAN,Ho-Diamond,750.5462,6.3082,36.199,2967.319,2
 mh-1__matpes_r2scan,R2SCAN,Ho-FCC,2.4764,1.9952,9.686,12.073,0
 mh-1__matpes_r2scan,R2SCAN,Ho-SC,4.4266,0.7232,6.582,11.62,0
 mh-1__matpes_r2scan,R2SCAN,I-BCC,0.6861,0.2994,23.277,24.064,0
+mh-1__matpes_r2scan,R2SCAN,I-FCC,1.6241,0.0867,24.262,28.59,0
+mh-1__matpes_r2scan,R2SCAN,I-SC,0.9026,0.5381,21.977,19.594,0
 mh-1__matpes_r2scan,R2SCAN,In-BCC,0.66,0.6342,28.78,29.411,0
 mh-1__matpes_r2scan,R2SCAN,In-Diamond,0.9403,0.0548,17.79,19.492,0
 mh-1__matpes_r2scan,R2SCAN,In-FCC,0.6771,0.7339,28.759,29.408,0
@@ -655,6 +681,7 @@ mh-1__matpes_r2scan,R2SCAN,La-Diamond,6.9868,0.4655,42.651,32.745,0
 mh-1__matpes_r2scan,R2SCAN,La-FCC,1.9413,0.3454,14.406,18.226,0
 mh-1__matpes_r2scan,R2SCAN,La-SC,0.7065,0.9182,15.978,16.565,0
 mh-1__matpes_r2scan,R2SCAN,Li-BCC,0.2607,0.0161,10.023,9.522,0
+mh-1__matpes_r2scan,R2SCAN,Li-Diamond,0.1912,0.1966,3.666,4.012,0
 mh-1__matpes_r2scan,R2SCAN,Li-FCC,0.3268,0.0204,9.898,9.183,0
 mh-1__matpes_r2scan,R2SCAN,Li-SC,0.1517,0.1383,8.602,8.944,0
 mh-1__matpes_r2scan,R2SCAN,Lu-BCC,1.6164,0.2587,27.014,24.832,0
@@ -746,6 +773,7 @@ mh-1__matpes_r2scan,R2SCAN,Sc-FCC,1.6863,0.3339,33.359,33.681,0
 mh-1__matpes_r2scan,R2SCAN,Sc-SC,1.6107,0.6788,20.949,18.386,0
 mh-1__matpes_r2scan,R2SCAN,Se-BCC,10.6069,0.7725,58.278,41.413,0
 mh-1__matpes_r2scan,R2SCAN,Se-Diamond,3.1965,1.3657,27.119,22.952,0
+mh-1__matpes_r2scan,R2SCAN,Se-FCC,14.6178,0.8471,56.228,40.81,1
 mh-1__matpes_r2scan,R2SCAN,Se-SC,1.1672,0.2559,55.359,54.643,0
 mh-1__matpes_r2scan,R2SCAN,Si-BCC,4.882,1.6837,64.601,69.352,0
 mh-1__matpes_r2scan,R2SCAN,Si-Diamond,5.3692,1.2796,66.448,55.047,0
@@ -768,7 +796,9 @@ mh-1__matpes_r2scan,R2SCAN,Ta-Diamond,4.7092,2.7609,41.431,31.126,0
 mh-1__matpes_r2scan,R2SCAN,Ta-FCC,10.4029,0.8932,123.311,102.048,0
 mh-1__matpes_r2scan,R2SCAN,Ta-SC,5.3282,0.3797,98.086,90.36,0
 mh-1__matpes_r2scan,R2SCAN,Tb-BCC,6.7209,0.9817,9.753,19.344,0
+mh-1__matpes_r2scan,R2SCAN,Tb-Diamond,9603.0848,32.0583,77.9,27941.735,0
 mh-1__matpes_r2scan,R2SCAN,Tb-FCC,8.8145,0.1032,9.218,24.049,0
+mh-1__matpes_r2scan,R2SCAN,Tb-SC,15.4417,2.8605,5.198,26.964,0
 mh-1__matpes_r2scan,R2SCAN,Te-BCC,8.5365,0.5335,45.305,56.953,0
 mh-1__matpes_r2scan,R2SCAN,Te-Diamond,1.5956,0.4209,19.32,17.751,0
 mh-1__matpes_r2scan,R2SCAN,Te-FCC,10.7253,0.431,43.75,56.205,0
@@ -782,7 +812,9 @@ mh-1__matpes_r2scan,R2SCAN,Tl-Diamond,0.7322,0.5092,10.164,9.548,0
 mh-1__matpes_r2scan,R2SCAN,Tl-FCC,0.2724,0.2415,22.972,22.666,0
 mh-1__matpes_r2scan,R2SCAN,Tl-SC,0.4221,0.1276,17.386,16.655,0
 mh-1__matpes_r2scan,R2SCAN,Tm-BCC,1.0131,2.7216,12.758,10.474,0
+mh-1__matpes_r2scan,R2SCAN,Tm-Diamond,0.6921,0.9882,0.417,0.295,2
 mh-1__matpes_r2scan,R2SCAN,Tm-FCC,0.9249,2.7954,11.293,10.682,0
+mh-1__matpes_r2scan,R2SCAN,Tm-SC,1.4526,1.0732,7.606,9.339,0
 mh-1__matpes_r2scan,R2SCAN,V-BCC,3.6531,10.5158,124.087,122.622,0
 mh-1__matpes_r2scan,R2SCAN,V-Diamond,7.0628,12.6677,41.175,36.744,1
 mh-1__matpes_r2scan,R2SCAN,V-FCC,16.1525,12.8317,120.212,107.875,0
@@ -796,6 +828,7 @@ mh-1__matpes_r2scan,R2SCAN,Y-Diamond,1.1295,0.2517,3.076,1.612,0
 mh-1__matpes_r2scan,R2SCAN,Y-FCC,0.528,0.0278,25.248,24.874,0
 mh-1__matpes_r2scan,R2SCAN,Y-SC,1.1476,0.226,15.96,14.494,0
 mh-1__matpes_r2scan,R2SCAN,Yb-BCC,2.3357,0.3112,14.314,18.135,0
+mh-1__matpes_r2scan,R2SCAN,Yb-Diamond,0.4053,0.815,1.164,0.715,2
 mh-1__matpes_r2scan,R2SCAN,Yb-FCC,2.7133,0.3846,12.53,14.33,0
 mh-1__matpes_r2scan,R2SCAN,Yb-SC,0.8157,0.1837,7.55,9.546,0
 mh-1__matpes_r2scan,R2SCAN,Zn-BCC,5.9942,0.3541,50.851,63.497,0
@@ -853,6 +886,7 @@ mace-matpes-pbe-0,PBE,Cd-SC,0.8452,0.129,28.929,30.53,0
 mace-matpes-pbe-0,PBE,Ce-BCC,0.9536,1.1987,27.938,26.758,0
 mace-matpes-pbe-0,PBE,Ce-Diamond,4.6555,2.0455,67.786,69.93,0
 mace-matpes-pbe-0,PBE,Ce-FCC,2.4368,0.6992,32.393,27.797,0
+mace-matpes-pbe-0,PBE,Ce-SC,4.1669,1.1706,55.382,55.09,0
 mace-matpes-pbe-0,PBE,Co-BCC,19.2423,7.3035,205.193,178.692,0
 mace-matpes-pbe-0,PBE,Co-Diamond,5.3591,6.6957,109.58,99.142,0
 mace-matpes-pbe-0,PBE,Co-FCC,6.7774,9.9313,218.848,217.259,0
@@ -910,6 +944,7 @@ mace-matpes-pbe-0,PBE,Ho-Diamond,7.3103,3.2929,41.42,47.423,0
 mace-matpes-pbe-0,PBE,Ho-FCC,2.3652,0.7288,10.79,14.321,0
 mace-matpes-pbe-0,PBE,Ho-SC,3.5758,0.7546,8.733,13.263,0
 mace-matpes-pbe-0,PBE,I-BCC,1.0379,0.2465,21.744,21.557,0
+mace-matpes-pbe-0,PBE,I-Diamond,0.3857,0.3362,9.516,8.346,0
 mace-matpes-pbe-0,PBE,I-FCC,3.7091,0.934,22.531,21.362,0
 mace-matpes-pbe-0,PBE,I-SC,4.2782,0.9256,21.396,18.004,0
 mace-matpes-pbe-0,PBE,In-BCC,0.7968,0.1887,30.582,28.975,0
@@ -1045,6 +1080,7 @@ mace-matpes-pbe-0,PBE,Ta-Diamond,4.3646,3.5076,46.641,37.832,0
 mace-matpes-pbe-0,PBE,Ta-FCC,11.0688,1.8917,127.126,113.665,0
 mace-matpes-pbe-0,PBE,Ta-SC,7.6257,0.2216,103.317,80.441,0
 mace-matpes-pbe-0,PBE,Tb-BCC,2.4846,1.0244,11.602,15.335,0
+mace-matpes-pbe-0,PBE,Tb-Diamond,41.8512,11.9201,87.395,143.479,0
 mace-matpes-pbe-0,PBE,Tb-FCC,3.9759,1.8264,11.751,18.458,0
 mace-matpes-pbe-0,PBE,Tb-SC,11.7634,2.5719,9.437,27.272,0
 mace-matpes-pbe-0,PBE,Te-BCC,7.8798,0.2416,43.574,20.419,0
@@ -1060,6 +1096,7 @@ mace-matpes-pbe-0,PBE,Tl-Diamond,0.4995,0.0749,11.843,12.681,0
 mace-matpes-pbe-0,PBE,Tl-FCC,1.3203,0.2639,24.518,21.053,0
 mace-matpes-pbe-0,PBE,Tl-SC,0.703,0.0239,19.27,17.217,0
 mace-matpes-pbe-0,PBE,Tm-BCC,0.4274,0.5907,13.529,12.382,0
+mace-matpes-pbe-0,PBE,Tm-Diamond,0.7243,0.5329,0.937,2.174,0
 mace-matpes-pbe-0,PBE,Tm-FCC,0.3564,0.0009,11.743,11.264,0
 mace-matpes-pbe-0,PBE,Tm-SC,1.2111,0.176,9.372,9.472,0
 mace-matpes-pbe-0,PBE,V-BCC,7.1926,1.3394,129.243,142.464,0
@@ -1075,6 +1112,7 @@ mace-matpes-pbe-0,PBE,Y-Diamond,2.1629,0.4619,5.368,2.296,1
 mace-matpes-pbe-0,PBE,Y-FCC,1.5829,1.0109,24.271,24.074,0
 mace-matpes-pbe-0,PBE,Y-SC,0.6632,0.1955,16.629,15.643,0
 mace-matpes-pbe-0,PBE,Yb-BCC,0.7216,0.2708,14.961,13.302,0
+mace-matpes-pbe-0,PBE,Yb-Diamond,0.3004,0.0191,1.483,1.76,1
 mace-matpes-pbe-0,PBE,Yb-FCC,0.7873,0.0178,12.687,11.529,0
 mace-matpes-pbe-0,PBE,Yb-SC,0.2269,0.3474,9.12,8.848,0
 mace-matpes-pbe-0,PBE,Zn-BCC,9.4565,0.0469,58.694,42.297,0
@@ -1132,6 +1170,7 @@ mh-0__omat_pbe,PBE,Cd-SC,0.8218,0.5932,28.929,30.55,0
 mh-0__omat_pbe,PBE,Ce-BCC,10.611,0.027,27.938,56.435,0
 mh-0__omat_pbe,PBE,Ce-Diamond,2.0746,0.1897,67.786,62.727,0
 mh-0__omat_pbe,PBE,Ce-FCC,10.6458,0.0778,32.393,43.656,0
+mh-0__omat_pbe,PBE,Ce-SC,2.3471,0.0427,55.382,59.902,0
 mh-0__omat_pbe,PBE,Co-BCC,3.9844,5.8922,205.193,202.056,0
 mh-0__omat_pbe,PBE,Co-Diamond,14.364,4.5731,109.58,75.58,0
 mh-0__omat_pbe,PBE,Co-FCC,6.5276,8.6134,218.848,233.828,0
@@ -1189,6 +1228,7 @@ mh-0__omat_pbe,PBE,Ho-Diamond,49.2312,8.5722,41.42,86.073,1
 mh-0__omat_pbe,PBE,Ho-FCC,2.2538,5.753,10.79,14.654,0
 mh-0__omat_pbe,PBE,Ho-SC,0.9534,2.7736,8.733,10.131,0
 mh-0__omat_pbe,PBE,I-BCC,1.4789,1.1538,21.744,19.873,0
+mh-0__omat_pbe,PBE,I-Diamond,1.3361,0.1027,9.516,7.641,0
 mh-0__omat_pbe,PBE,I-FCC,1.8712,0.5026,22.531,22.943,0
 mh-0__omat_pbe,PBE,I-SC,1.6154,0.407,21.396,18.519,0
 mh-0__omat_pbe,PBE,In-BCC,1.9859,0.035,30.582,27.131,0
@@ -1324,6 +1364,7 @@ mh-0__omat_pbe,PBE,Ta-Diamond,3.3853,2.4903,46.641,49.547,0
 mh-0__omat_pbe,PBE,Ta-FCC,12.9123,1.1774,127.126,95.56,0
 mh-0__omat_pbe,PBE,Ta-SC,12.6626,3.6377,103.317,81.02,0
 mh-0__omat_pbe,PBE,Tb-BCC,5.5048,2.6405,11.602,18.204,0
+mh-0__omat_pbe,PBE,Tb-Diamond,30.3418,8.626,87.395,82.734,1
 mh-0__omat_pbe,PBE,Tb-FCC,4.1947,3.9092,11.751,14.098,1
 mh-0__omat_pbe,PBE,Tb-SC,17.0782,0.332,9.437,35.764,0
 mh-0__omat_pbe,PBE,Te-BCC,5.2689,0.5444,43.574,28.041,0
@@ -1339,6 +1380,7 @@ mh-0__omat_pbe,PBE,Tl-Diamond,1.3515,0.0708,11.843,10.196,0
 mh-0__omat_pbe,PBE,Tl-FCC,0.7125,0.1393,24.518,25.292,0
 mh-0__omat_pbe,PBE,Tl-SC,0.4827,0.1389,19.27,19.627,0
 mh-0__omat_pbe,PBE,Tm-BCC,3.7052,5.8752,13.529,9.603,0
+mh-0__omat_pbe,PBE,Tm-Diamond,3.5239,2.5662,0.937,-2.338,1
 mh-0__omat_pbe,PBE,Tm-FCC,3.7183,6.2168,11.743,9.337,0
 mh-0__omat_pbe,PBE,Tm-SC,2.0784,4.4759,9.372,7.526,0
 mh-0__omat_pbe,PBE,V-BCC,4.176,1.7992,129.243,133.391,0
@@ -1354,6 +1396,7 @@ mh-0__omat_pbe,PBE,Y-Diamond,0.4083,0.9658,5.368,4.85,0
 mh-0__omat_pbe,PBE,Y-FCC,1.1783,0.21,24.271,24.226,0
 mh-0__omat_pbe,PBE,Y-SC,4.2196,0.4543,16.629,10.599,0
 mh-0__omat_pbe,PBE,Yb-BCC,2.4036,4.054,14.961,12.764,0
+mh-0__omat_pbe,PBE,Yb-Diamond,3.7587,1.3297,1.483,-3.006,3
 mh-0__omat_pbe,PBE,Yb-FCC,2.4119,5.5271,12.687,11.36,0
 mh-0__omat_pbe,PBE,Yb-SC,4.849,6.1935,9.12,4.107,0
 mh-0__omat_pbe,PBE,Zn-BCC,0.5376,0.1449,58.694,57.132,0
@@ -1411,6 +1454,7 @@ mh-1__omat_pbe,PBE,Cd-SC,1.2899,0.3809,28.929,31.844,0
 mh-1__omat_pbe,PBE,Ce-BCC,4.7527,0.723,27.938,37.332,0
 mh-1__omat_pbe,PBE,Ce-Diamond,25.1451,0.0817,67.786,110.644,0
 mh-1__omat_pbe,PBE,Ce-FCC,8.5867,0.5426,32.393,47.389,0
+mh-1__omat_pbe,PBE,Ce-SC,11.2108,1.2162,55.382,80.185,0
 mh-1__omat_pbe,PBE,Co-BCC,7.423,8.5404,205.193,207.899,0
 mh-1__omat_pbe,PBE,Co-Diamond,10.5997,7.8631,109.58,94.859,0
 mh-1__omat_pbe,PBE,Co-FCC,9.971,9.8026,218.848,239.268,0
@@ -1468,6 +1512,7 @@ mh-1__omat_pbe,PBE,Ho-Diamond,689.9889,3.7318,41.42,2830.8,2
 mh-1__omat_pbe,PBE,Ho-FCC,1.9799,5.0492,10.79,15.678,0
 mh-1__omat_pbe,PBE,Ho-SC,1.8949,2.4082,8.733,11.991,0
 mh-1__omat_pbe,PBE,I-BCC,0.8817,0.3403,21.744,22.689,0
+mh-1__omat_pbe,PBE,I-Diamond,1.1261,0.9185,9.516,7.581,0
 mh-1__omat_pbe,PBE,I-FCC,1.5468,0.0296,22.531,27.088,0
 mh-1__omat_pbe,PBE,I-SC,0.7866,0.4767,21.396,19.266,0
 mh-1__omat_pbe,PBE,In-BCC,0.4218,0.2523,30.582,30.287,0
@@ -1603,6 +1648,7 @@ mh-1__omat_pbe,PBE,Ta-Diamond,5.1261,1.4849,46.641,36.432,0
 mh-1__omat_pbe,PBE,Ta-FCC,18.0338,0.9939,127.126,91.903,0
 mh-1__omat_pbe,PBE,Ta-SC,12.0267,0.7097,103.317,85.281,0
 mh-1__omat_pbe,PBE,Tb-BCC,8.1513,2.0978,11.602,23.727,0
+mh-1__omat_pbe,PBE,Tb-Diamond,8862.6122,0.9571,87.395,25170.215,0
 mh-1__omat_pbe,PBE,Tb-FCC,10.8741,3.1289,11.751,30.247,0
 mh-1__omat_pbe,PBE,Tb-SC,16.4699,0.7534,9.437,32.206,0
 mh-1__omat_pbe,PBE,Te-BCC,4.749,0.1053,43.574,49.113,0
@@ -1618,6 +1664,7 @@ mh-1__omat_pbe,PBE,Tl-Diamond,0.9313,0.2885,11.843,10.595,0
 mh-1__omat_pbe,PBE,Tl-FCC,0.6476,0.0916,24.518,22.934,0
 mh-1__omat_pbe,PBE,Tl-SC,0.8778,0.0318,19.27,17.043,0
 mh-1__omat_pbe,PBE,Tm-BCC,3.0767,5.9032,13.529,12.025,0
+mh-1__omat_pbe,PBE,Tm-Diamond,2.1647,1.4036,0.937,-1.64,2
 mh-1__omat_pbe,PBE,Tm-FCC,3.0397,5.9791,11.743,10.039,0
 mh-1__omat_pbe,PBE,Tm-SC,1.9166,3.882,9.372,7.253,0
 mh-1__omat_pbe,PBE,V-BCC,15.0897,4.9176,129.243,110.745,0
@@ -1633,6 +1680,7 @@ mh-1__omat_pbe,PBE,Y-Diamond,2.4175,0.41,5.368,1.122,1
 mh-1__omat_pbe,PBE,Y-FCC,0.8991,0.2405,24.271,23.675,0
 mh-1__omat_pbe,PBE,Y-SC,1.2114,0.1989,16.629,12.775,0
 mh-1__omat_pbe,PBE,Yb-BCC,4.1981,0.6823,14.961,15.255,0
+mh-1__omat_pbe,PBE,Yb-Diamond,1.1412,0.945,1.483,-0.402,3
 mh-1__omat_pbe,PBE,Yb-FCC,4.5842,0.4987,12.687,10.852,0
 mh-1__omat_pbe,PBE,Yb-SC,0.9043,0.4772,9.12,10.117,0
 mh-1__omat_pbe,PBE,Zn-BCC,5.9443,0.1065,58.694,69.856,0
@@ -1690,6 +1738,7 @@ medium-omat-0,PBE,Cd-SC,1.8167,0.3882,28.929,32.123,0
 medium-omat-0,PBE,Ce-BCC,6.3903,1.132,27.938,45.279,0
 medium-omat-0,PBE,Ce-Diamond,1.1092,1.4625,67.786,64.682,0
 medium-omat-0,PBE,Ce-FCC,8.4733,0.9483,32.393,44.711,0
+medium-omat-0,PBE,Ce-SC,8.674,0.6293,55.382,72.39,0
 medium-omat-0,PBE,Co-BCC,11.6919,6.1322,205.193,180.178,0
 medium-omat-0,PBE,Co-Diamond,7.8194,7.2661,109.58,91.117,0
 medium-omat-0,PBE,Co-FCC,12.5276,9.1625,218.848,191.493,0
@@ -1747,6 +1796,7 @@ medium-omat-0,PBE,Ho-Diamond,21.5733,6.6285,41.42,69.315,0
 medium-omat-0,PBE,Ho-FCC,3.0509,5.0122,10.79,19.322,0
 medium-omat-0,PBE,Ho-SC,4.2575,1.9614,8.733,18.889,0
 medium-omat-0,PBE,I-BCC,0.89,0.7255,21.744,20.214,0
+medium-omat-0,PBE,I-Diamond,0.6386,0.1757,9.516,7.539,0
 medium-omat-0,PBE,I-FCC,1.202,1.6997,22.531,25.612,0
 medium-omat-0,PBE,I-SC,1.8673,1.1329,21.396,19.409,0
 medium-omat-0,PBE,In-BCC,2.6815,0.1748,30.582,25.45,0
@@ -1882,6 +1932,7 @@ medium-omat-0,PBE,Ta-Diamond,3.2049,1.1517,46.641,45.734,0
 medium-omat-0,PBE,Ta-FCC,9.9937,0.2742,127.126,107.23,0
 medium-omat-0,PBE,Ta-SC,8.9348,2.1827,103.317,91.966,0
 medium-omat-0,PBE,Tb-BCC,15.0272,1.7725,11.602,40.18,0
+medium-omat-0,PBE,Tb-Diamond,72.4695,15.1717,87.395,182.898,0
 medium-omat-0,PBE,Tb-FCC,15.7172,2.8238,11.751,39.807,0
 medium-omat-0,PBE,Tb-SC,34.811,0.5495,9.437,72.84,0
 medium-omat-0,PBE,Te-BCC,2.0018,0.0101,43.574,37.893,0
@@ -1897,6 +1948,7 @@ medium-omat-0,PBE,Tl-Diamond,0.357,0.309,11.843,12.22,0
 medium-omat-0,PBE,Tl-FCC,0.6256,0.1524,24.518,26.126,0
 medium-omat-0,PBE,Tl-SC,0.4779,0.0825,19.27,19.881,0
 medium-omat-0,PBE,Tm-BCC,1.9823,5.2433,13.529,13.71,0
+medium-omat-0,PBE,Tm-Diamond,2.0495,2.3695,0.937,-0.545,1
 medium-omat-0,PBE,Tm-FCC,3.0053,5.7382,11.743,10.912,0
 medium-omat-0,PBE,Tm-SC,1.4962,3.4072,9.372,10.277,0
 medium-omat-0,PBE,V-BCC,2.1926,0.6132,129.243,131.979,0
@@ -1912,6 +1964,7 @@ medium-omat-0,PBE,Y-Diamond,1.3075,0.4217,5.368,5.149,0
 medium-omat-0,PBE,Y-FCC,1.3618,0.3322,24.271,27.877,0
 medium-omat-0,PBE,Y-SC,0.524,0.5011,16.629,17.358,0
 medium-omat-0,PBE,Yb-BCC,3.9831,5.9517,14.961,9.675,0
+medium-omat-0,PBE,Yb-Diamond,3.3689,2.1305,1.483,-1.995,1
 medium-omat-0,PBE,Yb-FCC,3.9089,6.3381,12.687,9.742,0
 medium-omat-0,PBE,Yb-SC,2.4064,5.2228,9.12,6.532,0
 medium-omat-0,PBE,Zn-BCC,0.9857,0.0156,58.694,60.059,0
@@ -1969,6 +2022,7 @@ medium-mpa-0,PBE,Cd-SC,1.1637,0.8128,28.929,30.565,0
 medium-mpa-0,PBE,Ce-BCC,2.548,1.3527,27.938,23.367,0
 medium-mpa-0,PBE,Ce-Diamond,10.8721,2.0963,67.786,61.514,0
 medium-mpa-0,PBE,Ce-FCC,2.6792,0.4313,32.393,39.419,0
+medium-mpa-0,PBE,Ce-SC,7.2676,1.5161,55.382,65.475,0
 medium-mpa-0,PBE,Co-BCC,3.8245,5.8809,205.193,202.324,0
 medium-mpa-0,PBE,Co-Diamond,13.5233,8.7637,109.58,82.76,0
 medium-mpa-0,PBE,Co-FCC,16.1296,8.5262,218.848,213.665,0
@@ -2026,6 +2080,7 @@ medium-mpa-0,PBE,Ho-Diamond,12.6119,10.7803,41.42,65.801,0
 medium-mpa-0,PBE,Ho-FCC,2.8389,4.849,10.79,18.695,0
 medium-mpa-0,PBE,Ho-SC,4.2803,2.4055,8.733,17.036,0
 medium-mpa-0,PBE,I-BCC,3.3543,167.618,21.744,28.048,0
+medium-mpa-0,PBE,I-Diamond,1.0506,0.1458,9.516,7.863,0
 medium-mpa-0,PBE,I-FCC,4.8699,49.1781,22.531,24.692,0
 medium-mpa-0,PBE,I-SC,1.7189,0.0318,21.396,18.303,0
 medium-mpa-0,PBE,In-BCC,0.7072,0.1498,30.582,32.735,0
@@ -2161,6 +2216,7 @@ medium-mpa-0,PBE,Ta-Diamond,1.475,0.3039,46.641,48.24,0
 medium-mpa-0,PBE,Ta-FCC,6.7109,3.0947,127.126,134.047,0
 medium-mpa-0,PBE,Ta-SC,2.5083,1.7941,103.317,98.598,0
 medium-mpa-0,PBE,Tb-BCC,9.674,1.7314,11.602,28.168,0
+medium-mpa-0,PBE,Tb-Diamond,69.4572,17.3368,87.395,192.154,0
 medium-mpa-0,PBE,Tb-FCC,11.4348,2.8132,11.751,30.6,0
 medium-mpa-0,PBE,Tb-SC,23.1884,1.3031,9.437,44.696,0
 medium-mpa-0,PBE,Te-BCC,2.3224,1.2503,43.574,42.87,0
@@ -2176,6 +2232,7 @@ medium-mpa-0,PBE,Tl-Diamond,0.2804,0.4363,11.843,12.688,0
 medium-mpa-0,PBE,Tl-FCC,0.4695,0.7451,24.518,26.025,0
 medium-mpa-0,PBE,Tl-SC,0.6895,0.0119,19.27,20.094,0
 medium-mpa-0,PBE,Tm-BCC,1.7408,5.4748,13.529,13.76,0
+medium-mpa-0,PBE,Tm-Diamond,2.6751,1.6275,0.937,-1.218,1
 medium-mpa-0,PBE,Tm-FCC,2.6376,5.631,11.743,11.771,0
 medium-mpa-0,PBE,Tm-SC,0.8476,3.2991,9.372,10.168,0
 medium-mpa-0,PBE,V-BCC,18.964,2.9571,129.243,166.173,0
@@ -2191,6 +2248,7 @@ medium-mpa-0,PBE,Y-Diamond,1.059,0.2719,5.368,5.402,0
 medium-mpa-0,PBE,Y-FCC,0.2427,0.3993,24.271,24.154,0
 medium-mpa-0,PBE,Y-SC,0.6303,0.2729,16.629,17.711,0
 medium-mpa-0,PBE,Yb-BCC,3.2749,1.6024,14.961,17.658,0
+medium-mpa-0,PBE,Yb-Diamond,0.5421,0.3169,1.483,1.643,1
 medium-mpa-0,PBE,Yb-FCC,2.8999,0.8925,12.687,16.744,0
 medium-mpa-0,PBE,Yb-SC,3.0115,0.8798,9.12,12.919,0
 medium-mpa-0,PBE,Zn-BCC,6.5149,0.4466,58.694,45.28,0

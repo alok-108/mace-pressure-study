@@ -15,19 +15,19 @@ Layer-by-layer decomposition on `fcc Al` (`0.70–1.30 V_ref`, `r_min = 2.511–
 - **`mh-0` collapses across ALL heads** at `0.70 V0` on `fcc Al`: `matpes_r2scan` (`-70.10 GPa`), `omat_pbe` (`-90.65 GPa`), `mp_pbe_refit_add` (`-51.97 GPa`), while `mh-1` stays monotonically repulsive (`+67.23`, `+67.95`, `+64.59 GPa`).
 - Inside `mh-0__matpes_r2scan` (`1.00 -> 0.70 V0`), linear `readout_0` adds only `+0.220 eV` while nonlinear `readout_1` drops `-0.693 eV` (overwhelming repulsion), whereas in `mh-1` `readout_0` adds `+1.059 eV` and `readout_1` shifts by `-0.178 eV`.
 
-### 2. Step 2: 8-Model MLIP Leaderboard (`269` r²SCAN & `279` PBE Converged DFT Crystals)
-Evaluated on NVIDIA L4 GPU (`step2_eval_mlip.py`, [`outputs/step2_mlip_latest/mlip_leaderboard.csv`](outputs/step2_mlip_latest/mlip_leaderboard.csv)):
+### 2. Step 2: 8-Model MLIP Leaderboard (`280` r²SCAN & `284` PBE Converged DFT Crystals)
+Evaluated across all converged crystals (`step2_eval_mlip.py`, [`outputs/step2_mlip_latest/mlip_leaderboard.csv`](outputs/step2_mlip_latest/mlip_leaderboard.csv)):
 
 | Model | XC | `N` | Median Comp P MAE (GPa) | Mean Comp P MAE (GPa) | Turning Points % (`count`) | Tensile MAE (GPa) |
 |---|---:|---:|---:|---:|---:|---:|
-| **`mace-matpes-r2scan-0`** | r²SCAN | 269 | `4.194` | **`10.830`** | `8.55%` (23) | `1.123` |
-| `mh-0__matpes_r2scan` | r²SCAN | 269 | `5.026` | `66.088` | `14.50%` (39) | `1.389` |
-| `mh-1__matpes_r2scan` | r²SCAN | 269 | `3.653` | **`1236.464`** | `10.78%` (29) | `0.754` |
-| **`mace-matpes-pbe-0`** | PBE | 279 | `4.565` | **`8.840`** | `5.73%` (16) | `0.926` |
-| `mh-0__omat_pbe` | PBE | 279 | `3.735` | `62.464` | `12.54%` (35) | `1.132` |
-| `mh-1__omat_pbe` | PBE | 279 | `4.035` | **`1054.972`** | `11.83%` (33) | `0.567` |
-| **`medium-omat-0`** | PBE | 279 | **`2.769`** | `20.228` | **`2.87%` (8)** | `0.586` |
-| `medium-mpa-0` | PBE | 279 | `3.245` | `13.440` | `7.53%` (21) | `0.989` |
+| **`mace-matpes-r2scan-0`** | r²SCAN | 280 | `4.203` | **`10.625`** | `8.93%` (25) | `1.134` |
+| `mh-0__matpes_r2scan` | r²SCAN | 280 | `4.822` | `63.750` | `14.64%` (41) | `1.388` |
+| `mh-1__matpes_r2scan` | r²SCAN | 280 | `3.638` | **`1222.450`** | `11.43%` (32) | `0.776` |
+| **`mace-matpes-pbe-0`** | PBE | 284 | `4.420` | **`8.851`** | `5.99%` (17) | `0.901` |
+| `mh-0__omat_pbe` | PBE | 284 | `3.727` | `61.510` | `13.38%` (38) | `1.133` |
+| `mh-1__omat_pbe` | PBE | 284 | `3.982` | **`1067.660`** | `12.32%` (35) | `0.575` |
+| **`medium-omat-0`** | PBE | 284 | **`2.838`** | `20.179` | **`3.52%` (10)** | `0.600` |
+| `medium-mpa-0` | PBE | 284 | `3.236` | `13.488` | `8.10%` (23) | `1.004` |
 
 Notably, even **`mh-1`**, which avoids `fcc Al` collapse, exhibits severe repulsive blowups on compressed lanthanides (`Sm-SC`: `+331,588 GPa`, `Pm-SC`: `+311,296 GPa`, `Nd-SC`: `+146,498 GPa`), while **`mh-0`** shows both negative-pressure collapses (`Sm-SC`: `-1,352.5 GPa`, `Pr-SC`: `-532.3 GPa`, `Al-FCC`: `-61.5 GPa`) and extreme positive blowups (`S-FCC`: `+29,586 GPa`).
 
