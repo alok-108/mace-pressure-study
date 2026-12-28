@@ -1,7 +1,55 @@
-# MACE High-Pressure / Tension EOS Study (`ddmms/ml-peg#1119` + `mh-0` 
+# MACE High-Pressure & Tension EOS Study (`ddmms/ml-peg#1119` & `mace-foundations#87`)
 
-## Files
-- `run_gpaw_pilot.py`: Local WSL / CPU GPAW (`PW` mode, `PBE` + `MGGA_X_R2SCAN+MGGA_C_R2SCAN`) pilot runner with `acwf_utils`-consistent Birch-Murnaghan (`b0 = dv2 * v0`) ACWF cross-validation (`0.94–1.06 V0`) and full `0.70–1.30` EOS scans saved incrementally to `dft_pilot_gpaw/`.
-- `step3_finetune_ablation.py`: Step 3 minimal-data & parameter-scope fine-tuning ablation pipeline (`readout_1_only`, `readouts_all`, `last_block_plus_readouts`, `full_model`, with/without replay, ambient ACWF `V0`/`B0` retention & cross-head `omat_pbe` drift checks).
-- `colab_ml_peg_1119_and_finetune.ipynb`: Ready-to-upload **Google Colab Pro** notebook (Google Drive checkpointing, quoted `"ase>=3.28.0"`, DFT convergence checks, resumable GPAW suite, GPU ablation runner).
-- `ml_peg_1119_draft/`: Drop-in `ddmms/ml-peg#1119` PR scaffold (`calc_equation_of_state_extreme.py`, `analyse_equation_of_state_extreme.py`, `metrics.yml`, `test_eos_extreme.py`).
+Extreme-volume compression (`0.70–0.90 V_ref`) and tension (`1.00–1.30 V_ref`) equation-of-state study across ACWF elemental solids (`BCC`, `FCC`, `SC`, `Diamond`) using converged **GPAW** plane-wave DFT (`PBE` and `r²SCAN`, `ecut = 700 eV`, `12x12x12` Gamma-centered k-points, `800 eV` pilot verification within `< 0.01 GPa` on `Al-FCC`).
+
+- **Upstream Benchmark PR:** [`ddmms/ml-peg#1127`](https://github.com/ddmms/ml-peg/pull/1127) (for [`ddmms/ml-peg#1119`](https://github.com/ddmms/ml-peg/issues/1119))
+- **Motivational Bug:** [`ACEsuit/mace-foundations#87`](https://github.com/ACEsuit/mace-foundations/issues/87) (`fcc Al` negative pressure rollover in `mace-mh-0`)
+
+---
+
+## Key Findings
+
+### 1. Step 1: Exact Failure Mechanism in `mace-mh-0` vs `mace-mh-1`
+Layer-by-layer decomposition on `fcc Al` (`0.70–1.30 V_ref`, `r_min = 2.511–3.087 Å`, see [`probe_mh0_vs_mh1.py`](probe_mh0_vs_mh1.py) and [`outputs/mh0_vs_mh1_mechanistic.json`](outputs/mh0_vs_mh1_mechanistic.json)):
+- **`ZBLBasis` is exact `0.0000 eV`** throughout `0.70–1.30 V0` because interatomic distances remain above the ZBL switching cutoff, so ZBL cannot prevent `0.70–0.90 V0` collapse.
+- **`mh-0` collapses across ALL heads** at `0.70 V0` on `fcc Al`: `matpes_r2scan` (`-70.10 GPa`), `omat_pbe` (`-90.65 GPa`), `mp_pbe_refit_add` (`-51.97 GPa`), while `mh-1` stays monotonically repulsive (`+67.23`, `+67.95`, `+64.59 GPa`).
+- Inside `mh-0__matpes_r2scan` (`1.00 -> 0.70 V0`), linear `readout_0` adds only `+0.220 eV` while nonlinear `readout_1` drops `-0.693 eV` (overwhelming repulsion), whereas in `mh-1` `readout_0` adds `+1.059 eV` and `readout_1` shifts by `-0.178 eV`.
+
+### 2. Step 2: 8-Model MLIP Leaderboard (`269` r²SCAN & `279` PBE Converged DFT Crystals)
+Evaluated on NVIDIA L4 GPU (`step2_eval_mlip.py`, [`outputs/step2_mlip_latest/mlip_leaderboard.csv`](outputs/step2_mlip_latest/mlip_leaderboard.csv)):
+
+| Model | XC | `N` | Median Comp P MAE (GPa) | Mean Comp P MAE (GPa) | Turning Points % (`count`) | Tensile MAE (GPa) |
+|---|---:|---:|---:|---:|---:|---:|
+| **`mace-matpes-r2scan-0`** | r²SCAN | 269 | `4.194` | **`10.830`** | `8.55%` (23) | `1.123` |
+| `mh-0__matpes_r2scan` | r²SCAN | 269 | `5.026` | `66.088` | `14.50%` (39) | `1.389` |
+| `mh-1__matpes_r2scan` | r²SCAN | 269 | `3.653` | **`1236.464`** | `10.78%` (29) | `0.754` |
+| **`mace-matpes-pbe-0`** | PBE | 279 | `4.565` | **`8.840`** | `5.73%` (16) | `0.926` |
+| `mh-0__omat_pbe` | PBE | 279 | `3.735` | `62.464` | `12.54%` (35) | `1.132` |
+| `mh-1__omat_pbe` | PBE | 279 | `4.035` | **`1054.972`** | `11.83%` (33) | `0.567` |
+| **`medium-omat-0`** | PBE | 279 | **`2.769`** | `20.228` | **`2.87%` (8)** | `0.586` |
+| `medium-mpa-0` | PBE | 279 | `3.245` | `13.440` | `7.53%` (21) | `0.989` |
+
+Notably, even **`mh-1`**, which avoids `fcc Al` collapse, exhibits severe repulsive blowups on compressed lanthanides (`Sm-SC`: `+331,588 GPa`, `Pm-SC`: `+311,296 GPa`, `Nd-SC`: `+146,498 GPa`), while **`mh-0`** shows both negative-pressure collapses (`Sm-SC`: `-1,352.5 GPa`, `Pr-SC`: `-532.3 GPa`, `Al-FCC`: `-61.5 GPa`) and extreme positive blowups (`S-FCC`: `+29,586 GPa`).
+
+### 3. Step 3: Minimal Compressed-Data Fix for `mh-0` (`step3_finetune_ablation.py`)
+40-epoch fine-tuning ablation on NVIDIA L4 GPU across all `269` r²SCAN DFT crystals ([`outputs/step3_ablation/ablation_summary.csv`](outputs/step3_ablation/ablation_summary.csv)):
+
+| Run | Comp P MAE (GPa) | Comp P RMSE (GPa) | Unseen Elem MAE (GPa) | `Al-FCC` P(0.70) (GPa) | Sign Flips | `omat_pbe` Drift (GPa) |
+|---|---:|---:|---:|---:|---:|---:|
+| `baseline_mh0` | `64.927` | `1041.579` | `12.24` | `-61.47` | `102` | `0.0000` |
+| `readouts_N12_replay` | `62.705` | `1017.068` | `10.72` | `+31.14` | `79` | **`0.0004`** |
+| `full_N12_replay` | `13.406` | `73.224` | `8.23` | `+56.79` | `63` | `31.0656` |
+| **`full_N30_replay`** (`~1.2%` data) | **`11.394`** | **`51.383`** | `7.54` | `+56.26` | `39` | `32.6246` |
+| **`full_N50_dual_dft`** (`R²SCAN + PBE`) | `12.016` | `76.185` | **`6.79`** | `+54.86` | **`35`** | `31.6553` |
+
+![EOS Curves Comparison](outputs/step3_ablation/eos_curves_comparison.png)
+![Ablation Summary](outputs/step3_ablation/ablation_summary.png)
+
+---
+
+## Repository Structure
+- `run_gpaw_pilot.py`: Resumable MPI/serial GPAW (`PW`, `PBE` + `r²SCAN`) DFT generator with ACWF EOS cross-validation (`b0 = dv2 * v0`).
+- `step2_eval_mlip.py`: Batched GPU/CPU 8-model MACE evaluator for `ml-peg#1119` metrics.
+- `step3_finetune_ablation.py`: Parameter-scope (`readout_1_only`, `readouts_all`, `last_block_plus_readouts`, `full_model`) + dual-DFT / ambient replay ablation suite.
+- `auto_sync.py` & `test_auto_sync.py`: Incremental crystal ingestion, quality-gated (`ruff`, `numpydoc`, `pytest`) sync to [`ddmms/ml-peg#1127`](https://github.com/ddmms/ml-peg/pull/1127), and progress tracking (`PROGRESS.md`).
+- `probe_mh0_vs_mh1.py`, `reproduce_fcc_al.py`, `screen_acwf_unaries.py`: Step 1 reproduction and mechanistic decomposition scripts.
