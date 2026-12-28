@@ -1,6 +1,4 @@
-# MACE High-Pressure / Tension EOS Study (`ddmms/ml-peg#1119` + `mh-0` vs `mh-1`)
-
-Workspace directory: `C:\Users\valok\.gemini\antigravity\scratch\mace-pressure-study`
+# MACE High-Pressure / Tension EOS Study (`ddmms/ml-peg#1119` + `mh-0` 
 
 ## Files
 - `run_gpaw_pilot.py`: Local WSL / CPU GPAW (`PW` mode, `PBE` + `MGGA_X_R2SCAN+MGGA_C_R2SCAN`) pilot runner with `acwf_utils`-consistent Birch-Murnaghan (`b0 = dv2 * v0`) ACWF cross-validation (`0.94–1.06 V0`) and full `0.70–1.30` EOS scans saved incrementally to `dft_pilot_gpaw/`.
