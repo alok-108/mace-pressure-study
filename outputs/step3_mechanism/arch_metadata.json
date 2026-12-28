@@ -1,0 +1,47 @@
+{
+  "mace-matpes-r2scan-0": {
+    "total_params": 9063214,
+    "r_max": 6.0,
+    "pair_repulsion": true,
+    "radial_embedding_trainable": 0,
+    "interactions_0_out": "",
+    "readout_0_type": "LinearReadoutBlock",
+    "readout_1_type": "NonLinearReadoutBlock"
+  },
+  "mh-0__matpes_r2scan": {
+    "total_params": 9077038,
+    "r_max": 6.0,
+    "pair_repulsion": true,
+    "radial_embedding_trainable": 0,
+    "interactions_0_out": "",
+    "readout_0_type": "LinearReadoutBlock",
+    "readout_1_type": "NonLinearReadoutBlock"
+  },
+  "mh-1__matpes_r2scan": {
+    "total_params": 6439878,
+    "r_max": 6.0,
+    "pair_repulsion": true,
+    "radial_embedding_trainable": 0,
+    "interactions_0_out": "",
+    "readout_0_type": "LinearReadoutBlock",
+    "readout_1_type": "NonLinearReadoutBlock"
+  },
+  "mh-0__omat_pbe": {
+    "total_params": 9077038,
+    "r_max": 6.0,
+    "pair_repulsion": true,
+    "radial_embedding_trainable": 0,
+    "interactions_0_out": "",
+    "readout_0_type": "LinearReadoutBlock",
+    "readout_1_type": "NonLinearReadoutBlock"
+  },
+  "mh-1__omat_pbe": {
+    "total_params": 6439878,
+    "r_max": 6.0,
+    "pair_repulsion": true,
+    "radial_embedding_trainable": 0,
+    "interactions_0_out": "",
+    "readout_0_type": "LinearReadoutBlock",
+    "readout_1_type": "NonLinearReadoutBlock"
+  }
+}

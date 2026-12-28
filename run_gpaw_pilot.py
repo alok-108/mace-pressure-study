@@ -45,6 +45,71 @@ def fit_bm(volumes: np.ndarray, energies: np.ndarray) -> dict[str, float] | None
     return {"V0": float(v0), "B0_GPa": float(b0 / GPa), "B1": float(b1)}
 
 
+def _build_pbe_warmstarted_r2scan(
+    atoms,
+    xc: str,
+    ecut: float,
+    kpts: tuple[int, int, int],
+) -> GPAW:
+    """Converge PBE first and transfer smooth density + wavefunctions into r2SCAN."""
+    from gpaw.dft import Parameters
+    from gpaw.new.ase_interface import ASECalculator
+    from gpaw.new.calculation import DFT
+    from gpaw.new.logger import Logger
+
+    calc_pbe = GPAW(
+        mode=PW(ecut),
+        xc="PBE",
+        kpts={"size": kpts, "gamma": True},
+        occupations=FermiDirac(0.05),
+        eigensolver="davidson",
+        convergence={"density": 1e-6},
+        txt=None,
+    )
+    atoms.calc = calc_pbe
+    atoms.get_potential_energy()
+
+    old_params = calc_pbe.params.todict()
+    old_params.pop("h", None)
+    r2_kwargs = {
+        **old_params,
+        "xc": xc,
+        "gpts": calc_pbe.dft.density.nt_sR.desc.size,
+        "eigensolver": "davidson",
+        "mixer": {"backend": "pulay", "beta": 0.08, "nmaxold": 5, "weight": 50.0},
+        "maxiter": 333,
+    }
+    params = Parameters(**r2_kwargs)
+    log = Logger(None, calc_pbe.comm)
+    builder = params.dft_component_builder(atoms, log=log)
+    dft0 = calc_pbe.dft
+    kbcomm1 = dft0.ibzwfs.kpt_band_comm
+    kbcomm2 = builder.communicators["D"]
+    density = dft0.density.redist(
+        builder.grid,
+        builder.interpolation_desc,
+        builder.atomdist,
+        dft0.pot_calc.domain_complementary_comm,
+        builder.communicators["X"],
+    )
+    pot_calc = builder.create_potential_calculator()
+    potential = dft0.potential.redist(builder.wf_grid, builder.wf_atomdist, kbcomm1, kbcomm2)
+    scf_loop = builder.create_scf_loop()
+    dft_r2 = DFT.from_components(
+        atoms,
+        dft0.ibzwfs,
+        density,
+        potential,
+        builder.setups,
+        scf_loop,
+        pot_calc,
+        log,
+        params=params,
+        energies=dft0.energies,
+    )
+    return ASECalculator(params, log=log, dft=dft_r2, atoms=atoms)
+
+
 def run_point(
     xsf_path: Path,
     xc: str,
@@ -52,6 +117,7 @@ def run_point(
     ecut: float,
     kpts: tuple[int, int, int],
     out_dir: Path,
+    pbe_warmstart: bool = False,
 ) -> dict:
     xc_tag = "R2SCAN" if "R2SCAN" in xc else xc
     out_file = out_dir / f"{xsf_path.stem}__{xc_tag}__v{v_frac:.2f}.json"
@@ -60,14 +126,17 @@ def run_point(
 
     atoms = read(xsf_path)
     atoms.set_cell(atoms.cell * (v_frac ** (1.0 / 3.0)), scale_atoms=True)
-    calc = GPAW(
-        mode=PW(ecut),
-        xc=xc,
-        kpts={"size": kpts, "gamma": True},
-        occupations=FermiDirac(0.05),
-        convergence={"density": 1e-6},
-        txt=None,
-    )
+    if pbe_warmstart and xc_tag == "R2SCAN":
+        calc = _build_pbe_warmstarted_r2scan(atoms, xc, ecut, kpts)
+    else:
+        calc = GPAW(
+            mode=PW(ecut),
+            xc=xc,
+            kpts={"size": kpts, "gamma": True},
+            occupations=FermiDirac(0.05),
+            convergence={"density": 1e-6},
+            txt=None,
+        )
     atoms.calc = calc
     e = float(atoms.get_potential_energy())
     forces = atoms.get_forces().tolist()
@@ -108,6 +177,11 @@ def main() -> None:
         "--xcs",
         nargs="+",
         default=["PBE", "MGGA_X_R2SCAN+MGGA_C_R2SCAN"],
+    )
+    parser.add_argument(
+        "--pbe-warmstart",
+        action="store_true",
+        help="Initialize r2SCAN calculations from converged PBE wavefunctions and density.",
     )
     args = parser.parse_args()
 
@@ -183,19 +257,28 @@ def main() -> None:
         xsf = xsf_dir / f"{sname}.xsf"
         for xc in args.xcs:
             recs = []
-            try:
-                for vf in v_grid:
-                    r = run_point(xsf, xc, vf, args.ecut, tuple(args.kpts), out_dir)
+            for vf in v_grid:
+                try:
+                    r = run_point(
+                        xsf,
+                        xc,
+                        vf,
+                        args.ecut,
+                        tuple(args.kpts),
+                        out_dir,
+                        pbe_warmstart=args.pbe_warmstart,
+                    )
                     recs.append(r)
                     if world.rank == 0:
                         print(
                             f"{sname:10s} {r['xc_tag']:6s} v={vf:.2f} | E/at={r['energy_per_atom_eV']:+.6f} eV | P={r['pressure_GPa']:+7.2f} GPa",
                             flush=True,
                         )
-            except Exception as exc:
-                if world.rank == 0:
-                    print(f"[SKIP] {sname} {xc}: {exc}", flush=True)
-                world.barrier()
+                except Exception as exc:
+                    if world.rank == 0:
+                        print(f"[SKIP-PT] {sname} {xc} v={vf:.2f}: {type(exc).__name__}: {exc}", flush=True)
+                    world.barrier()
+            if not recs:
                 continue
 
             if world.rank == 0 and xc == "PBE" and ae_ref:

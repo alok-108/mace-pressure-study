@@ -320,6 +320,9 @@ def summarize_eval(
     ambient_ref_df: pd.DataFrame,
     model_name: str,
     cross_head_drift_gpa: float,
+    matpes_amb_drift_gpa: float = 0.0,
+    omat_amb_drift_gpa: float = 0.0,
+    omat_comp_p_mae_gpa: float | None = None,
 ) -> dict:
     comp = eval_df[eval_df["v_frac"] <= 0.90]
     sign_flips = 0
@@ -359,6 +362,9 @@ def summarize_eval(
         "comp_sign_flips": sign_flips,
         "ambient_v0_err_pct": round(float(np.median(v0_errs)), 3) if v0_errs else None,
         "ambient_b0_err_pct": round(float(np.median(b0_errs)), 3) if b0_errs else None,
+        "matpes_amb_drift_gpa": round(float(matpes_amb_drift_gpa), 4),
+        "omat_amb_drift_gpa": round(float(omat_amb_drift_gpa), 4),
+        "omat_comp_p_mae_gpa": round(float(omat_comp_p_mae_gpa), 3) if omat_comp_p_mae_gpa is not None else None,
         "omat_head_p_drift_gpa": round(cross_head_drift_gpa, 4),
     }
 
@@ -474,6 +480,7 @@ def main() -> None:
 
     # Also load aligned PBE DFT compressed frames for true dual-head (R2SCAN + PBE) training
     pbe_comp_map: dict[tuple[str, float], Atoms] = {}
+    all_pbe_comp: list[Atoms] = []
     if args.dft_dir is not None and args.xc != "PBE":
         all_pbe = load_gpaw_dft_dataset(args.dft_dir, "PBE")
         all_pbe = [f for f in all_pbe if {int(z) for z in f.get_atomic_numbers()}.issubset(supported_z)]
@@ -493,8 +500,25 @@ def main() -> None:
                     cp_p = at_p.copy()
                     cp_p.info["REF_energy"] = float(cp_p.info["REF_energy"]) - len(cp_p) * pbe_shift[sym]
                     pbe_comp_map[(cp_p.info["structure"], round(float(cp_p.info["v_frac"]), 2))] = cp_p
+                    all_pbe_comp.append(cp_p)
 
-    results = [summarize_eval(pd.concat([base_r2, base_amb]).drop_duplicates(subset=["structure", "v_frac"]), base_amb, "baseline_mh0", 0.0)]
+    amb_mask_omat = base_omat["v_frac"].between(0.85, 1.15).to_numpy()
+    base_omat_comp_mae = None
+    if all_pbe_comp:
+        base_pbe_comp_df = eval_frames(base_dev, z_table, cutoff, heads, all_pbe_comp, "omat_pbe", device=device)
+        base_omat_comp_mae = float(base_pbe_comp_df["p_err_gpa"].mean())
+
+    results = [
+        summarize_eval(
+            pd.concat([base_r2, base_amb]).drop_duplicates(subset=["structure", "v_frac"]),
+            base_amb,
+            "baseline_mh0",
+            0.0,
+            matpes_amb_drift_gpa=0.0,
+            omat_amb_drift_gpa=0.0,
+            omat_comp_p_mae_gpa=base_omat_comp_mae,
+        )
+    ]
     print("Baseline:", results[0])
     curve_frames = {"baseline_mh0": base_r2}
 
@@ -502,9 +526,10 @@ def main() -> None:
         ("readout1_N4_replay", "readout_1_only", compressed_pool, 4, True, 4e-3, "none"),
         ("readouts_N12_replay", "readouts_all", compressed_pool, 12, True, 4e-3, "none"),
         ("lastblk_N12_replay", "last_block_plus_readouts", compressed_pool, 12, True, 2e-4, "none"),
-        ("full_N12_replay", "full_model", compressed_pool, 12, True, 1e-4, "none"),
-        ("full_N30_replay", "full_model", compressed_ext_pool, 30, True, 1e-4, "none"),
-        ("full_N50_replay", "full_model", compressed_ext_pool, 50, True, 1e-4, "none"),
+        ("full_N6_replay", "full_model", compressed_ext_pool, 6, True, 1e-4, "ambient_replay"),
+        ("full_N12_replay", "full_model", compressed_ext_pool, 12, True, 1e-4, "ambient_replay"),
+        ("full_N20_both_amb", "full_model", compressed_ext_pool, 20, True, 1e-4, "ambient_replay"),
+        ("full_N30_both_amb", "full_model", compressed_ext_pool, 30, True, 1e-4, "ambient_replay"),
         ("full_N30_dual_dft", "full_model", compressed_ext_pool, 30, True, 1e-4, "dual_dft"),
         ("full_N50_dual_dft", "full_model", compressed_ext_pool, 50, True, 1e-4, "dual_dft"),
     ]
@@ -516,7 +541,9 @@ def main() -> None:
         idx = rng.choice(len(src_pool), size=min(n_comp, len(src_pool)), replace=False)
         train_sub = [src_pool[i] for i in idx]
         replay_sub = replay_pool if use_replay else []
-        if omat_mode == "dual_dft":
+        if omat_mode == "ambient_replay":
+            run_finetune._omat_replay_frames = list(omat_ambient_replay) if omat_ambient_replay else None
+        elif omat_mode == "dual_dft":
             pbe_matched = [
                 pbe_comp_map[(f.info["structure"], round(float(f.info["v_frac"]), 2))]
                 for f in train_sub
@@ -542,12 +569,28 @@ def main() -> None:
         ev_r2 = eval_frames(ft_model, z_table, cutoff, heads, eval_frames_all, "matpes_r2scan", device=device)
         ev_amb = eval_frames(ft_model, z_table, cutoff, heads, ambient_frames, "matpes_r2scan", device=device)
         ev_omat = eval_frames(ft_model, z_table, cutoff, heads, eval_frames_all, "omat_pbe", device=device)
+        matpes_amb_drift = float(np.mean(np.abs(ev_amb["pred_p_gpa"].to_numpy() - base_amb["pred_p_gpa"].to_numpy())))
         omat_drift = float(np.mean(np.abs(ev_omat["pred_p_gpa"].to_numpy() - base_omat["pred_p_gpa"].to_numpy())))
-        row = summarize_eval(pd.concat([ev_r2, ev_amb]).drop_duplicates(subset=["structure", "v_frac"]), base_amb, label, omat_drift)
+        omat_amb_drift = float(
+            np.mean(np.abs(ev_omat["pred_p_gpa"].to_numpy()[amb_mask_omat] - base_omat["pred_p_gpa"].to_numpy()[amb_mask_omat]))
+        ) if amb_mask_omat.any() else 0.0
+        omat_comp_mae = None
+        if all_pbe_comp:
+            ft_pbe_comp_df = eval_frames(ft_model, z_table, cutoff, heads, all_pbe_comp, "omat_pbe", device=device)
+            omat_comp_mae = float(ft_pbe_comp_df["p_err_gpa"].mean())
+        row = summarize_eval(
+            pd.concat([ev_r2, ev_amb]).drop_duplicates(subset=["structure", "v_frac"]),
+            base_amb,
+            label,
+            omat_drift,
+            matpes_amb_drift_gpa=matpes_amb_drift,
+            omat_amb_drift_gpa=omat_amb_drift,
+            omat_comp_p_mae_gpa=omat_comp_mae,
+        )
         row["elapsed_s"] = round(time.time() - t0, 1)
         results.append(row)
         per_crystal_dfs[label] = ev_r2
-        if label in ("readouts_N12_replay", "full_N12_replay", "full_N30_replay", "full_N50_dual_dft"):
+        if label in ("readouts_N12_replay", "full_N12_replay", "full_N30_both_amb", "full_N50_dual_dft"):
             curve_frames[label] = ev_r2
         print("Finished:", row, flush=True)
 
@@ -604,15 +647,17 @@ def main() -> None:
     print("\n=== STEP 3 ABLATION SUMMARY ===")
     print(res_df.to_string(index=False))
 
-    fig, ax = plt.subplots(figsize=(9, 4.5), dpi=150)
+    fig, ax = plt.subplots(figsize=(10, 4.8), dpi=150)
     x = np.arange(len(res_df))
-    ax.bar(x - 0.18, res_df["comp_p_mae_gpa"], width=0.35, label="Compression P MAE (GPa)")
-    ax.bar(x + 0.18, res_df["omat_head_p_drift_gpa"], width=0.35, label="omat_pbe Head Drift (GPa)")
+    w = 0.27
+    ax.bar(x - w, res_df["comp_p_mae_gpa"], width=w, label="r2SCAN Comp P MAE (GPa)")
+    ax.bar(x, res_df["omat_amb_drift_gpa"], width=w, label="omat_pbe Ambient Drift (0.85-1.15 V0, GPa)")
+    ax.bar(x + w, res_df["matpes_amb_drift_gpa"], width=w, label="matpes_r2scan Ambient Drift (GPa)")
     ax.set_xticks(x)
-    ax.set_xticklabels(res_df["run"], rotation=25, ha="right", fontsize=8)
-    ax.set_ylabel("GPa")
-    ax.set_title("Step 3 Fine-Tuning Ablation: Compression Error vs Cross-Head Forgetting")
-    ax.legend()
+    ax.set_xticklabels(res_df["run"], rotation=28, ha="right", fontsize=8)
+    ax.set_ylabel("Mean Error / Drift (GPa)")
+    ax.set_title("Step 3 Fine-Tuning Ablation: Compression Fix vs Ambient Non-Forgetting")
+    ax.legend(fontsize=8)
     ax.grid(axis="y", alpha=0.25)
     fig.tight_layout()
     fig.savefig(OUT_DIR / "ablation_summary.png")
