@@ -95,13 +95,12 @@ def evaluate_model(
     ]
     loader = torch_geometric.dataloader.DataLoader(data_list, batch_size=64, shuffle=False)
     preds_p: list[float] = []
-    with torch.no_grad():
-        for batch in loader:
-            batch = batch.to(device)
-            bdict = {k: (v.double() if torch.is_floating_point(v) else v) for k, v in batch.to_dict().items()}
-            out = model(bdict, compute_force=False, compute_stress=True, training=False)
-            s = out["stress"].detach().cpu().numpy()
-            preds_p.extend((-np.trace(s, axis1=1, axis2=2) / 3.0 / GPa).tolist())
+    for batch in loader:
+        batch = batch.to(device)
+        bdict = {k: (v.double() if torch.is_floating_point(v) else v) for k, v in batch.to_dict().items()}
+        out = model(bdict, compute_force=False, compute_stress=True, training=False)
+        s = out["stress"].detach().cpu().numpy()
+        preds_p.extend((-np.trace(s, axis1=1, axis2=2) / 3.0 / GPa).tolist())
 
     per_struct = defaultdict(list)
     for at, pp in zip(eval_frames, preds_p):
@@ -110,7 +109,7 @@ def evaluate_model(
         )
 
     pc_rows: list[dict] = []
-    comp_maes, tensile_errs = [], []
+    comp_maes, tens_errs = [], []
     turning_count = 0
     for sname, pts in sorted(per_struct.items()):
         pts.sort(key=lambda x: x[0])
@@ -180,7 +179,8 @@ def main() -> None:
         ("mace-matpes-pbe-0", "mace-matpes-pbe-0", None, "PBE", pbe_crystals),
         ("mh-0__omat_pbe", "mh-0", "omat_pbe", "PBE", pbe_crystals),
         ("mh-1__omat_pbe", "mh-1", "omat_pbe", "PBE", pbe_crystals),
-        ("mace-mpa-0", "mace-mpa-0", None, "PBE", pbe_crystals),
+        ("medium-omat-0", "medium-omat-0", None, "PBE", pbe_crystals),
+        ("medium-mpa-0", "medium-mpa-0", None, "PBE", pbe_crystals),
     ]
 
     lb_rows, all_pc = [], []

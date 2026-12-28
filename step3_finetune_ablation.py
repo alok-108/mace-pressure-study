@@ -451,13 +451,12 @@ def main() -> None:
     base_amb = eval_frames(base_dev, z_table, cutoff, heads, ambient_frames, "matpes_r2scan", device=device)
     base_omat = eval_frames(base_dev, z_table, cutoff, heads, eval_frames_all, "omat_pbe", device=device)
 
-    # Build joint ambient + compressed self-replay pseudo-labels so omat_pbe retains high-pressure behavior
-    omat_source_pool = list(replay_pool) + list(compressed_ext_pool)
-    omat_self_replay: list[Atoms] = []
-    if omat_source_pool:
-        omat_data_all = atoms_to_atomic_data(omat_source_pool, z_table, cutoff, heads, head_name="omat_pbe")
+    # Ambient self-replay pseudo-labels on omat_pbe (avoid broken compressed pseudo-labels!)
+    omat_ambient_replay: list[Atoms] = []
+    if replay_pool:
+        omat_data_all = atoms_to_atomic_data(replay_pool, z_table, cutoff, heads, head_name="omat_pbe")
         oloader = torch_geometric.dataloader.DataLoader(omat_data_all, batch_size=32, shuffle=False)
-        for batch_o, at_chunk_idx in zip(oloader, range(0, len(omat_source_pool), 32)):
+        for batch_o, at_chunk_idx in zip(oloader, range(0, len(replay_pool), 32)):
             b_o = batch_o.to(device)
             bdict_o = {k: (v.double() if torch.is_floating_point(v) else v) for k, v in b_o.to_dict().items()}
             o_out = base_dev(bdict_o, compute_force=True, compute_stress=True, training=False)
@@ -466,37 +465,66 @@ def main() -> None:
             ptr = b_o["ptr"].detach().cpu().numpy()
             fs_o = o_out["forces"].detach().cpu().numpy()
             for j in range(len(es_o)):
-                src_at = omat_source_pool[at_chunk_idx + j].copy()
+                src_at = replay_pool[at_chunk_idx + j].copy()
                 src_at.info["REF_energy"] = float(es_o[j])
                 s33 = ss_o[j]
                 src_at.info["REF_stress"] = np.array([s33[0, 0], s33[1, 1], s33[2, 2], s33[1, 2], s33[0, 2], s33[0, 1]], dtype=float)
                 src_at.arrays["REF_forces"] = fs_o[ptr[j] : ptr[j + 1]].copy()
-                omat_self_replay.append(src_at)
+                omat_ambient_replay.append(src_at)
+
+    # Also load aligned PBE DFT compressed frames for true dual-head (R2SCAN + PBE) training
+    pbe_comp_map: dict[tuple[str, float], Atoms] = {}
+    if args.dft_dir is not None and args.xc != "PBE":
+        all_pbe = load_gpaw_dft_dataset(args.dft_dir, "PBE")
+        all_pbe = [f for f in all_pbe if {int(z) for z in f.get_atomic_numbers()}.issubset(supported_z)]
+        if all_pbe:
+            pbe_base_df = eval_frames(base_dev, z_table, cutoff, heads, all_pbe, "omat_pbe", device=device)
+            best_pbe_dist: dict[str, float] = {}
+            pbe_shift: dict[str, float] = {}
+            for idx_p, at_p in enumerate(all_pbe):
+                sym = at_p.get_chemical_symbols()[0]
+                dist = abs(float(at_p.info["v_frac"]) - 1.0)
+                if sym not in best_pbe_dist or dist < best_pbe_dist[sym]:
+                    best_pbe_dist[sym] = dist
+                    pbe_shift[sym] = float(at_p.info["REF_energy"]) / len(at_p) - float(pbe_base_df.iloc[idx_p]["pred_e_per_atom"])
+            for at_p in all_pbe:
+                sym = at_p.get_chemical_symbols()[0]
+                if sym in pbe_shift and at_p.info["v_frac"] <= 0.90:
+                    cp_p = at_p.copy()
+                    cp_p.info["REF_energy"] = float(cp_p.info["REF_energy"]) - len(cp_p) * pbe_shift[sym]
+                    pbe_comp_map[(cp_p.info["structure"], round(float(cp_p.info["v_frac"]), 2))] = cp_p
 
     results = [summarize_eval(pd.concat([base_r2, base_amb]).drop_duplicates(subset=["structure", "v_frac"]), base_amb, "baseline_mh0", 0.0)]
     print("Baseline:", results[0])
     curve_frames = {"baseline_mh0": base_r2}
 
     configs = [
-        ("readout1_N4_replay", "readout_1_only", compressed_pool, 4, True, 4e-3, False),
-        ("readout1_N12_replay", "readout_1_only", compressed_pool, 12, True, 4e-3, False),
-        ("readouts_N12_replay", "readouts_all", compressed_pool, 12, True, 4e-3, False),
-        ("lastblk_N12_replay", "last_block_plus_readouts", compressed_pool, 12, True, 2e-4, False),
-        ("lastblk_N12_joint_mh", "last_block_plus_readouts", compressed_pool, 12, True, 2e-4, True),
-        ("full_N12_replay", "full_model", compressed_pool, 12, True, 1e-4, False),
-        ("full_N12_joint_mh", "full_model", compressed_pool, 12, True, 1e-4, True),
-        ("full_N30_joint_mh", "full_model", compressed_ext_pool, 30, True, 1e-4, True),
-        ("full_N50_joint_mh", "full_model", compressed_ext_pool, 50, True, 1e-4, True),
+        ("readout1_N4_replay", "readout_1_only", compressed_pool, 4, True, 4e-3, "none"),
+        ("readouts_N12_replay", "readouts_all", compressed_pool, 12, True, 4e-3, "none"),
+        ("lastblk_N12_replay", "last_block_plus_readouts", compressed_pool, 12, True, 2e-4, "none"),
+        ("full_N12_replay", "full_model", compressed_pool, 12, True, 1e-4, "none"),
+        ("full_N30_replay", "full_model", compressed_ext_pool, 30, True, 1e-4, "none"),
+        ("full_N50_replay", "full_model", compressed_ext_pool, 50, True, 1e-4, "none"),
+        ("full_N30_dual_dft", "full_model", compressed_ext_pool, 30, True, 1e-4, "dual_dft"),
+        ("full_N50_dual_dft", "full_model", compressed_ext_pool, 50, True, 1e-4, "dual_dft"),
     ]
 
     rng = np.random.default_rng(42)
     per_crystal_dfs: dict[str, pd.DataFrame] = {"baseline_mh0": base_r2}
-    for label, scope, src_pool, n_comp, use_replay, lr, use_omat_replay in configs:
+    for label, scope, src_pool, n_comp, use_replay, lr, omat_mode in configs:
         t0 = time.time()
         idx = rng.choice(len(src_pool), size=min(n_comp, len(src_pool)), replace=False)
         train_sub = [src_pool[i] for i in idx]
         replay_sub = replay_pool if use_replay else []
-        run_finetune._omat_replay_frames = omat_self_replay if use_omat_replay else None
+        if omat_mode == "dual_dft":
+            pbe_matched = [
+                pbe_comp_map[(f.info["structure"], round(float(f.info["v_frac"]), 2))]
+                for f in train_sub
+                if (f.info["structure"], round(float(f.info["v_frac"]), 2)) in pbe_comp_map
+            ]
+            run_finetune._omat_replay_frames = omat_ambient_replay + pbe_matched
+        else:
+            run_finetune._omat_replay_frames = None
         ft_model = run_finetune(
             base_model,
             z_table,
@@ -519,7 +547,7 @@ def main() -> None:
         row["elapsed_s"] = round(time.time() - t0, 1)
         results.append(row)
         per_crystal_dfs[label] = ev_r2
-        if label in ("readouts_N12_replay", "lastblk_N12_joint_mh", "full_N12_joint_mh", "full_N30_joint_mh", "full_N50_joint_mh"):
+        if label in ("readouts_N12_replay", "full_N12_replay", "full_N30_replay", "full_N50_dual_dft"):
             curve_frames[label] = ev_r2
         print("Finished:", row, flush=True)
 
