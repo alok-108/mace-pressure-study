@@ -1,8 +1,8 @@
 # Live Study Progress
 
-- **Complete crystals (`PBE` + `R2SCAN`, >=9 pts each):** `221`
+- **Complete crystals (`PBE` + `R2SCAN`, >=9 pts each):** `227`
 - **In-progress crystals:** `10`
-- **Valid DFT single points:** `4159`
+- **Valid DFT single points:** `4254`
 
 ## Complete Crystals
 
@@ -141,9 +141,13 @@
 | `Mn-FCC` | 9 | 9 | +210.90 | -45.31 |
 | `Mn-SC` | 9 | 9 | +158.08 | -34.86 |
 | `Mo-BCC` | 9 | 9 | +182.65 | -40.67 |
+| `Mo-Diamond` | 9 | 9 | +71.60 | -17.70 |
 | `Mo-FCC` | 9 | 9 | +160.87 | -38.25 |
+| `Mo-SC` | 9 | 9 | +132.76 | -30.34 |
 | `Na-BCC` | 9 | 9 | +5.76 | -1.19 |
+| `Na-Diamond` | 9 | 9 | +1.65 | -0.44 |
 | `Na-FCC` | 9 | 9 | +5.70 | -1.20 |
+| `Na-SC` | 9 | 9 | +4.33 | -1.03 |
 | `Nb-BCC` | 9 | 9 | +111.55 | -28.28 |
 | `Nb-FCC` | 9 | 9 | +104.88 | -27.28 |
 | `Nd-BCC` | 9 | 9 | +49.04 | -4.52 |
@@ -188,6 +192,7 @@
 | `Sn-FCC` | 9 | 9 | +37.95 | -7.42 |
 | `Sn-SC` | 9 | 9 | +37.88 | -7.64 |
 | `Sr-BCC` | 9 | 9 | +9.65 | -1.93 |
+| `Sr-Diamond` | 9 | 9 | +1.69 | -0.41 |
 | `Sr-FCC` | 9 | 9 | +8.61 | -2.02 |
 | `Sr-SC` | 9 | 9 | +9.26 | -0.32 |
 | `Ta-BCC` | 9 | 9 | +130.46 | -32.62 |
@@ -199,6 +204,7 @@
 | `Te-FCC` | 9 | 9 | +43.75 | -7.62 |
 | `Te-SC` | 9 | 9 | +40.50 | -7.80 |
 | `Ti-BCC` | 9 | 9 | +66.67 | -19.02 |
+| `Ti-Diamond` | 9 | 9 | +15.07 | -5.14 |
 | `Ti-FCC` | 9 | 9 | +68.38 | -19.04 |
 | `Ti-SC` | 9 | 9 | +47.49 | -14.14 |
 | `Tl-BCC` | 9 | 9 | +22.44 | -4.43 |
@@ -237,8 +243,8 @@
 - `Cs-SC`: PBE=9, R2SCAN=7
 - `I-FCC`: PBE=9, R2SCAN=1
 - `Li-Diamond`: PBE=9, R2SCAN=6
-- `Mo-Diamond`: PBE=9, R2SCAN=0
+- `Nb-Diamond`: PBE=8, R2SCAN=0
 - `Se-FCC`: PBE=9, R2SCAN=0
-- `Sr-Diamond`: PBE=9, R2SCAN=8
-- `Ti-Diamond`: PBE=9, R2SCAN=7
+- `Tb-SC`: PBE=9, R2SCAN=1
+- `Te-Diamond`: PBE=9, R2SCAN=2
 - `Yb-SC`: PBE=9, R2SCAN=1
