@@ -16,9 +16,13 @@ from __future__ import annotations
 import argparse
 import copy
 import json
-from pathlib import Path
 import time
+from pathlib import Path
 
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import torch
 from ase import Atoms
 from ase.build import bulk
 from ase.io import read as ase_read
@@ -27,10 +31,6 @@ from mace.calculators import mace_mp
 from mace.data import AtomicData, KeySpecification, config_from_atoms
 from mace.modules.loss import WeightedEnergyForcesStressLoss
 from mace.tools import torch_geometric
-import matplotlib.pyplot as plt
-import numpy as np
-import pandas as pd
-import torch
 
 ROOT = Path(__file__).parent
 OUT_DIR = ROOT / "outputs" / "step3_ablation"

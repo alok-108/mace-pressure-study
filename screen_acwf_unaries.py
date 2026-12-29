@@ -2,21 +2,21 @@
 
 from __future__ import annotations
 
-from collections import Counter
-from concurrent.futures import ThreadPoolExecutor
 import csv
 import json
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.request import urlretrieve
 
+import numpy as np
+import torch
 from ase.data import chemical_symbols
 from ase.io import read
 from ase.units import GPa
 from mace.calculators import mace_mp
 from mace.data import AtomicData, config_from_atoms
 from mace.tools import torch_geometric
-import numpy as np
-import torch
 
 ROOT = Path(__file__).parent
 XSF_DIR = ROOT / "acwf_unaries"

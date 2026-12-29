@@ -6,10 +6,10 @@ import csv
 import json
 from pathlib import Path
 
+import numpy as np
 from ase.build import bulk
 from ase.units import GPa
 from mace.calculators import mace_mp
-import numpy as np
 from scipy.optimize import brentq
 
 OUT_DIR = Path(__file__).parent / "outputs"
@@ -47,7 +47,7 @@ def inspect_model_meta(label: str, calc) -> dict:
         "heads": list(getattr(model, "heads", []) or []),
         "r_max": float(model.r_max),
         "num_interactions": int(model.num_interactions),
-        "num_elements": int(len(model.atomic_numbers)),
+        "num_elements": len(model.atomic_numbers),
         "pair_repulsion": bool(pr),
         "pair_repulsion_fn": type(getattr(model, "pair_repulsion_fn", None)).__name__,
         "total_params": int(sum(p.numel() for p in model.parameters())),

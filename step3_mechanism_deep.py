@@ -5,13 +5,13 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
 from ase.io import read as ase_read
 from ase.neighborlist import neighbor_list
 from ase.units import GPa
 from mace.calculators import mace_mp
-import matplotlib.pyplot as plt
-import numpy as np
-import pandas as pd
 
 ROOT = Path(__file__).parent
 OUT_DIR = ROOT / "outputs" / "step3_mechanism"

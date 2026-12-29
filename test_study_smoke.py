@@ -1,0 +1,74 @@
+"""Integrity and math unit tests for the 284-crystal DFT dataset and Steps 2-3."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from export_mlpeg_reference import build_reference
+from step2_eval_mlip import summarize_model_rows
+from step3_finetune_ablation import fit_bm_v0_b0_b1
+
+ROOT = Path(__file__).parent
+
+
+def test_published_284_crystal_reference_integrity() -> None:
+    """Verify the exported reference covers all 284 PBE + 284 r2SCAN crystals cleanly."""
+    ref_path = ROOT / "outputs" / "extreme_eos_reference.json"
+    ref = json.loads(ref_path.read_text(encoding="utf-8"))
+    assert len(ref["PBE"]) == 284
+    assert len(ref["R2SCAN"]) == 284
+    assert set(ref["PBE"]) == set(ref["R2SCAN"])
+
+    for xc in ("PBE", "R2SCAN"):
+        for sname, entry in ref[xc].items():
+            vfs = np.asarray(entry["v_fracs"], dtype=float)
+            ps = np.asarray(entry["pressures_gpa"], dtype=float)
+            assert len(vfs) >= 9, f"{xc} {sname} has fewer than 9 volume points"
+            assert float(vfs.min()) <= 0.75 and float(vfs.max()) >= 1.25
+            assert np.all(np.isfinite(ps)), f"{xc} {sname} has non-finite pressures"
+
+
+def test_published_step2_and_step3_outputs_complete() -> None:
+    """Verify Step 2 8-model leaderboard and Step 3 L4 ablation CSVs match 284 crystals."""
+    lb = pd.read_csv(ROOT / "outputs" / "step2_mlip_latest" / "mlip_leaderboard.csv")
+    assert len(lb) == 8
+    assert (lb["n_crystals"] == 284).all()
+    assert (lb["skipped_z"] == 0).all()
+
+    ab = pd.read_csv(ROOT / "outputs" / "step3_ablation" / "ablation_summary.csv")
+    assert len(ab) == 10
+    assert {"baseline_mh0", "full_N20_both_amb", "full_N50_dual_dft"}.issubset(set(ab["run"]))
+    assert float(ab.loc[ab["run"] == "full_N50_dual_dft", "comp_p_mae_gpa"].iloc[0]) < 15.0
+
+
+def test_birch_murnaghan_and_summary_helpers(tmp_path: Path) -> None:
+    """Verify BM EOS b0=dv2*v0 identity and Step 2 aggregation math."""
+    v0_true, b0_ev_a3 = 16.5, 0.50
+    vols = np.linspace(0.94, 1.06, 7) * v0_true
+    # Harmonic/BM quadratic approximation around V0: E(V) = 0.5 * B0 * (V - V0)^2 / V0
+    energies = 0.5 * b0_ev_a3 * ((vols - v0_true) ** 2) / v0_true
+    fit = fit_bm_v0_b0_b1(vols, energies)
+    assert fit is not None
+    assert abs(fit["V0"] - v0_true) < 0.05
+    assert abs(fit["B0_GPa"] - b0_ev_a3 * 160.217662) < 3.0
+
+    rows = [
+        {"comp_p_mae_gpa": 4.0, "tensile_limit_err_gpa": 1.0, "turning_flips": 0},
+        {"comp_p_mae_gpa": 8.0, "tensile_limit_err_gpa": 2.0, "turning_flips": 2},
+    ]
+    summ = summarize_model_rows("demo", "PBE", rows)
+    assert summ["n_crystals"] == 2
+    assert summ["comp_p_mae_median_gpa"] == 6.0
+    assert summ["turning_points_pct"] == 50.0
+
+    sample = ROOT / "dft_pilot_gpaw"
+    one = tmp_path / "dft_sub"
+    one.mkdir()
+    for p in list(sample.glob("Al-FCC__*.json"))[:4]:
+        (one / p.name).write_bytes(p.read_bytes())
+    out = build_reference(one, tmp_path / "ref.json")
+    assert "Al-FCC" in out["PBE"] or "Al-FCC" in out["R2SCAN"]

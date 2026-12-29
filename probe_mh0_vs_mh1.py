@@ -5,11 +5,11 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import numpy as np
 from ase.build import bulk
 from ase.neighborlist import neighbor_list
 from ase.units import GPa
 from mace.calculators import mace_mp
-import numpy as np
 
 OUT_DIR = Path(__file__).parent / "outputs"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -56,7 +56,7 @@ def layer_breakdown(calc, atoms):
 
     return {
         "r_min_ang": float(np.min(d)),
-        "n_edges": int(len(d)),
+        "n_edges": len(d),
         "E_total_eV": e_tot,
         "P_total_GPa": p_tot,
         "E0_eV": captured.get("E0_eV", 0.0),

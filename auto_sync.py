@@ -17,11 +17,11 @@ from __future__ import annotations
 import argparse
 import json
 import math
-from pathlib import Path
 import re
 import subprocess
 import tarfile
 import zipfile
+from pathlib import Path
 
 JSON_NAME_RE = re.compile(
     r"^[A-Z][a-z]?-(?:BCC|FCC|SC|Diamond)__(?:PBE|R2SCAN)__v\d+\.\d+\.json$"

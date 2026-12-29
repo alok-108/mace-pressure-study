@@ -7,20 +7,20 @@ rate, and tensile limit MAE) plus per-crystal errors across all complete DFT cry
 from __future__ import annotations
 
 import argparse
-from collections import defaultdict
 import json
+from collections import defaultdict
 from pathlib import Path
 
+import numpy as np
+import pandas as pd
+import torch
 from ase.io import read as ase_read
 from ase.units import GPa
 from mace.calculators import mace_mp
 from mace.data import AtomicData, KeySpecification, config_from_atoms
 from mace.tools import torch_geometric
-import numpy as np
-import pandas as pd
 from scipy.interpolate import PchipInterpolator
 from scipy.optimize import brentq
-import torch
 
 ROOT = Path(__file__).parent
 OUT_DIR = ROOT / "outputs" / "step2_mlip_latest"

@@ -1,0 +1,12 @@
+mace-torch==0.3.17
+ase>=3.28.0
+numpy>=1.26.0
+scipy>=1.11.0
+pandas>=2.1.0
+matplotlib>=3.8.0
+torch>=2.2.0
+pytest>=8.0.0
+
+# Optional (for generating reference DFT points in Linux / WSL / Colab):
+# gpaw>=26.0.0
+# gpaw-data

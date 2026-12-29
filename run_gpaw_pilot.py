@@ -8,11 +8,11 @@ import json
 import os
 from pathlib import Path
 
+import numpy as np
 from ase.io import read
 from ase.units import GPa
 from gpaw import GPAW, PW, FermiDirac
 from gpaw.mpi import world
-import numpy as np
 
 if "GPAW_SETUP_PATH" not in os.environ:
     dirs = sorted(glob.glob("/opt/gpaw-setups/gpaw-setups-*"))
