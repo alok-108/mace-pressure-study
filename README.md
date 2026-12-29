@@ -15,14 +15,14 @@ Layer-by-layer decomposition on `fcc Al` (`0.70–1.30 V_ref`, `r_min = 2.511–
 - **`mh-0` collapses across ALL heads** at `0.70 V0` on `fcc Al`: `matpes_r2scan` (`-70.10 GPa`), `omat_pbe` (`-90.65 GPa`), `mp_pbe_refit_add` (`-51.97 GPa`), while `mh-1` stays monotonically repulsive (`+67.23`, `+67.95`, `+64.59 GPa`).
 - Inside `mh-0__matpes_r2scan` (`1.00 -> 0.70 V0`), linear `readout_0` adds only `+0.220 eV` while nonlinear `readout_1` drops `-0.693 eV` (overwhelming repulsion), whereas in `mh-1` `readout_0` adds `+1.059 eV` and `readout_1` shifts by `-0.178 eV`.
 
-### 2. Step 2: 8-Model MLIP Leaderboard (`280` r²SCAN & `284` PBE Converged DFT Crystals)
-Evaluated across all converged crystals (`step2_eval_mlip.py`, [`outputs/step2_mlip_latest/mlip_leaderboard.csv`](outputs/step2_mlip_latest/mlip_leaderboard.csv)):
+### 2. Step 2: 8-Model MLIP Leaderboard (`284/284` r²SCAN & `284/284` PBE Converged DFT Crystals)
+Evaluated across all `284` GPAW-supported ACWF solids (`step2_eval_mlip.py`, [`outputs/step2_mlip_latest/mlip_leaderboard.csv`](outputs/step2_mlip_latest/mlip_leaderboard.csv)):
 
 | Model | XC | `N` | Median Comp P MAE (GPa) | Mean Comp P MAE (GPa) | Turning Points % (`count`) | Tensile MAE (GPa) |
 |---|---:|---:|---:|---:|---:|---:|
-| **`mace-matpes-r2scan-0`** | r²SCAN | 280 | `4.203` | **`10.625`** | `8.93%` (25) | `1.134` |
-| `mh-0__matpes_r2scan` | r²SCAN | 280 | `4.822` | `63.750` | `14.64%` (41) | `1.388` |
-| `mh-1__matpes_r2scan` | r²SCAN | 280 | `3.638` | **`1222.450`** | `11.43%` (32) | `0.776` |
+| **`mace-matpes-r2scan-0`** | r²SCAN | 284 | `4.182` | **`10.489`** | `9.51%` (27) | `1.118` |
+| `mh-0__matpes_r2scan` | r²SCAN | 284 | `4.620` | `62.874` | `14.44%` (41) | `1.368` |
+| `mh-1__matpes_r2scan` | r²SCAN | 284 | `3.589` | **`1205.245`** | `11.62%` (33) | `0.773` |
 | **`mace-matpes-pbe-0`** | PBE | 284 | `4.420` | **`8.851`** | `5.99%` (17) | `0.901` |
 | `mh-0__omat_pbe` | PBE | 284 | `3.727` | `61.510` | `13.38%` (38) | `1.133` |
 | `mh-1__omat_pbe` | PBE | 284 | `3.982` | **`1067.660`** | `12.32%` (35) | `0.575` |
