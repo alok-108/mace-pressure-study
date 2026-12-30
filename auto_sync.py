@@ -199,10 +199,14 @@ def export_clean_reference(
     grouped: dict[str, dict[str, list[dict]]],
     complete: list[str],
     out_file: Path,
+    exclude_elements: set[str] | None = None,
 ) -> dict:
     """Write reference JSON containing strictly complete crystals."""
+    excluded = exclude_elements or set()
     ref: dict[str, dict[str, dict]] = {"PBE": {}, "R2SCAN": {}}
     for sname in complete:
+        if sname.split("-")[0] in excluded:
+            continue
         for xc in ("PBE", "R2SCAN"):
             recs = sorted(grouped[sname][xc], key=lambda r: float(r["v_frac"]))
             ref[xc][sname] = {
@@ -211,6 +215,7 @@ def export_clean_reference(
                 "energies_per_atom_ev": [float(r["energy_per_atom_eV"]) for r in recs],
                 "ecut_ev": float(recs[0].get("ecut_eV", 700.0)),
                 "kpts": recs[0].get("kpts", [12, 12, 12]),
+                "spin_polarized": bool(recs[0].get("spin_polarized", False)),
             }
     out_file.parent.mkdir(parents=True, exist_ok=True)
     out_file.write_text(json.dumps(ref, indent=2) + "\n", encoding="utf-8")
@@ -321,6 +326,12 @@ def git_commit_and_push(
     return True, f"Committed locally: {commit_msg}"
 
 
+LANTHANIDES = {
+    "La", "Ce", "Pr", "Nd", "Pm", "Sm", "Eu", "Gd",
+    "Tb", "Dy", "Ho", "Er", "Tm", "Yb", "Lu",
+}
+
+
 def sync_once(
     study_dir: Path,
     mlpeg_dir: Path,
@@ -331,6 +342,7 @@ def sync_once(
     push_study: bool = False,
     push_mlpeg: bool = False,
     force_pr_sync: bool = False,
+    exclude_lanthanides: bool = False,
 ) -> dict:
     """Run one complete, atomic sync cycle across research repo and ml-peg Draft PR."""
     state_file = study_dir / ".sync_state.json"
@@ -341,7 +353,8 @@ def sync_once(
     ingested += ingest_remote_branch(study_dir, dft_dir, remote="origin", branch="colab-shard0")
     grouped, complete, in_progress = scan_dft_dir(dft_dir)
     ref_path = study_dir / "outputs" / "extreme_eos_reference.json"
-    export_clean_reference(grouped, complete, ref_path)
+    excl = LANTHANIDES if exclude_lanthanides else None
+    export_clean_reference(grouped, complete, ref_path, exclude_elements=excl)
     write_progress_md(study_dir, grouped, complete, in_progress)
 
     study_msg = "skipped (not git)"
@@ -417,6 +430,7 @@ def main() -> None:
     parser.add_argument("--push-study", action="store_true")
     parser.add_argument("--push-mlpeg", action="store_true")
     parser.add_argument("--force-pr-sync", action="store_true")
+    parser.add_argument("--exclude-lanthanides", action="store_true")
     args = parser.parse_args()
 
     venv = args.mlpeg_dir / ".venv" / "Scripts"
@@ -437,6 +451,7 @@ def main() -> None:
         push_study=args.push_study,
         push_mlpeg=args.push_mlpeg,
         force_pr_sync=args.force_pr_sync,
+        exclude_lanthanides=args.exclude_lanthanides,
     )
     print(json.dumps(summary, indent=2))
 

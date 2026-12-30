@@ -16,6 +16,8 @@ import pandas as pd
 import torch
 from ase.io import read as ase_read
 from ase.units import GPa
+
+from auto_sync import LANTHANIDES
 from mace.calculators import mace_mp
 from mace.data import AtomicData, KeySpecification, config_from_atoms
 from mace.tools import torch_geometric
@@ -28,12 +30,19 @@ OUT_DIR.mkdir(parents=True, exist_ok=True)
 XSF_DIR = ROOT / "acwf_unaries"
 
 
-def load_complete_dft_frames(dft_dir: Path, xc: str) -> tuple[dict[str, list], int]:
+def load_complete_dft_frames(
+    dft_dir: Path,
+    xc: str,
+    exclude_elements: set[str] | frozenset[str] | None = None,
+) -> tuple[dict[str, list], int]:
     """Load complete crystals (>=9 pts spanning <=0.75..>=1.25 V_ref) per crystal for one XC."""
+    excl = exclude_elements or frozenset()
     by_crystal: dict[str, list] = defaultdict(list)
     for jf in sorted(dft_dir.glob(f"*__{xc}__v*.json")):
         rec = json.loads(jf.read_text(encoding="utf-8"))
         if not rec.get("converged", True) or rec.get("pressure_GPa") is None:
+            continue
+        if rec["structure"].split("-", 1)[0] in excl:
             continue
         by_crystal[rec["structure"]].append(rec)
 
@@ -270,13 +279,15 @@ def main() -> None:
     parser.add_argument("--device", type=str, default="auto")
     parser.add_argument("--incremental", action="store_true", help="Reuse cached mlip_per_crystal.csv rows.")
     parser.add_argument("--self-v0", action="store_true", help="Scale MLIPs by own V0 and DFT by own V0_DFT.")
+    parser.add_argument("--exclude-lanthanides", action="store_true", help="Exclude 15 lanthanides (La..Lu) so evaluation matches the 224-crystal ML-PEG reference.")
     args = parser.parse_args()
 
     device = ("cuda" if torch.cuda.is_available() else "cpu") if args.device == "auto" else args.device
     print(f"Using device={device}" + (f" ({torch.cuda.get_device_name(0)})" if device.startswith("cuda") else ""))
 
-    pbe_crystals, n_pbe = load_complete_dft_frames(args.dft_dir, "PBE")
-    r2_crystals, n_r2 = load_complete_dft_frames(args.dft_dir, "R2SCAN")
+    excl = LANTHANIDES if args.exclude_lanthanides else None
+    pbe_crystals, n_pbe = load_complete_dft_frames(args.dft_dir, "PBE", exclude_elements=excl)
+    r2_crystals, n_r2 = load_complete_dft_frames(args.dft_dir, "R2SCAN", exclude_elements=excl)
     print(f"Loaded complete crystals: PBE={n_pbe}, R2SCAN={n_r2}")
 
     existing_by_key: dict[tuple[str, str], dict[str, dict]] = defaultdict(dict)

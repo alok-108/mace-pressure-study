@@ -37,6 +37,11 @@ OUT_DIR = ROOT / "outputs" / "step3_ablation"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 XSF_DIR = ROOT / "acwf_unaries"
 
+LANTHANIDES = {
+    "La", "Ce", "Pr", "Nd", "Pm", "Sm", "Eu", "Gd",
+    "Tb", "Dy", "Ho", "Er", "Tm", "Yb", "Lu",
+}
+
 DEFAULT_TRAIN_STRUCTS = ["Al-FCC", "Cu-FCC", "Mg-FCC", "Mo-BCC"]
 EXTENDED_TRAIN_STRUCTS = [
     "Al-FCC",
@@ -47,9 +52,10 @@ EXTENDED_TRAIN_STRUCTS = [
     "Si-Diamond",
     "Fe-BCC",
     "Mn-FCC",
-    "Nd-BCC",
-    "Sm-SC",
+    "Ca-SC",
+    "Ba-SC",
 ]
+TRAIN_ELEMENTS = {s.split("-")[0] for s in EXTENDED_TRAIN_STRUCTS}
 REP_PLOT_STRUCTS = [
     "Al-FCC",
     "Al-BCC",
@@ -58,16 +64,15 @@ REP_PLOT_STRUCTS = [
     "W-BCC",
     "Fe-BCC",
     "Mn-FCC",
-    "Nd-BCC",
-    "Sm-SC",
+    "Ca-SC",
+    "Ba-SC",
     "Au-FCC",
     "C-Diamond",
     "Ti-FCC",
 ]
 DEFAULT_UNSEEN_PHASE_TEST = ["Al-BCC"]
+# Strictly element-disjoint from both DEFAULT_TRAIN_STRUCTS and EXTENDED_TRAIN_STRUCTS
 DEFAULT_UNSEEN_ELEM_TEST = [
-    "Si-Diamond",
-    "W-BCC",
     "C-Diamond",
     "Ti-FCC",
     "Pt-FCC",
@@ -77,6 +82,9 @@ DEFAULT_UNSEEN_ELEM_TEST = [
     "Ta-BCC",
     "Au-FCC",
     "Ag-FCC",
+    "Zn-FCC",
+    "Zr-BCC",
+    "S-FCC",
 ]
 AMBIENT_ACWF_FRACS = tuple(np.round(np.linspace(0.94, 1.06, 7), 2))
 ALL_VOL_FRACS = (0.70, 0.75, 0.80, 0.85, 0.90, 0.95, 1.00, 1.05, 1.10, 1.20, 1.30)
@@ -323,6 +331,8 @@ def summarize_eval(
     matpes_amb_drift_gpa: float = 0.0,
     omat_amb_drift_gpa: float = 0.0,
     omat_comp_p_mae_gpa: float | None = None,
+    baseline_per_crystal: dict[str, float] | None = None,
+    train_elements: set[str] | None = None,
 ) -> dict:
     comp = eval_df[eval_df["v_frac"] <= 0.90]
     sign_flips = 0
@@ -347,14 +357,36 @@ def summarize_eval(
                 v0_errs.append(100.0 * abs(bm_pred["V0"] - bm_ref["V0"]) / bm_ref["V0"])
                 b0_errs.append(100.0 * abs(bm_pred["B0_GPa"] - bm_ref["B0_GPa"]) / bm_ref["B0_GPa"])
 
+    per_solid_mae = comp.groupby("structure")["p_err_gpa"].mean()
+    tr_els = train_elements if train_elements is not None else TRAIN_ELEMENTS
+    unseen_all_solids = [s for s in per_solid_mae.index if s.split("-")[0] not in tr_els]
+    unseen_all_vals = per_solid_mae.loc[unseen_all_solids] if unseen_all_solids else pd.Series(dtype=float)
+
+    improved_unseen = 0
+    worsened_unseen = 0
+    if baseline_per_crystal is not None and len(unseen_all_vals):
+        for s, val in unseen_all_vals.items():
+            base_val = baseline_per_crystal.get(s)
+            if base_val is None:
+                continue
+            if float(val) < base_val - 0.05:
+                improved_unseen += 1
+            elif float(val) > base_val + 0.05:
+                worsened_unseen += 1
+
     seen_comp = comp[comp["structure"].isin(DEFAULT_TRAIN_STRUCTS)]
     unseen_ph = comp[comp["structure"].isin(DEFAULT_UNSEEN_PHASE_TEST)]
     unseen_el = comp[comp["structure"].isin(DEFAULT_UNSEEN_ELEM_TEST)]
 
     return {
         "run": model_name,
-        "comp_p_mae_gpa": round(float(comp["p_err_gpa"].mean()), 3),
+        "comp_p_mae_gpa": round(float(per_solid_mae.mean()), 3),
+        "comp_p_median_gpa": round(float(per_solid_mae.median()), 3),
         "comp_p_rmse_gpa": round(float(np.sqrt(np.mean(comp["p_err_gpa"] ** 2))), 3),
+        "unseen_all_mean_gpa": round(float(unseen_all_vals.mean()), 3) if len(unseen_all_vals) else None,
+        "unseen_all_median_gpa": round(float(unseen_all_vals.median()), 3) if len(unseen_all_vals) else None,
+        "unseen_improved": improved_unseen if baseline_per_crystal is not None else None,
+        "unseen_worsened": worsened_unseen if baseline_per_crystal is not None else None,
         "seen_p_mae": round(float(seen_comp["p_err_gpa"].mean()), 2) if len(seen_comp) else None,
         "unseen_ph_mae": round(float(unseen_ph["p_err_gpa"].mean()), 2) if len(unseen_ph) else None,
         "unseen_el_mae": round(float(unseen_el["p_err_gpa"].mean()), 2) if len(unseen_el) else None,
@@ -377,7 +409,12 @@ def main() -> None:
     parser.add_argument("--device", type=str, default="cuda")
     parser.add_argument("--allow-cpu", action="store_true")
     parser.add_argument("--epochs", type=int, default=35)
+    parser.add_argument("--seeds", nargs="+", type=int, default=[42])
+    parser.add_argument("--exclude-lanthanides", action="store_true")
     args = parser.parse_args()
+
+    # Enforce strict element-level train/test disjointness
+    assert not (TRAIN_ELEMENTS & {s.split("-")[0] for s in DEFAULT_UNSEEN_ELEM_TEST}), "Train/test element leakage!"
 
     if args.device == "auto":
         device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -415,6 +452,8 @@ def main() -> None:
     elif args.dft_dir is not None:
         all_dft = load_gpaw_dft_dataset(args.dft_dir, args.xc)
         all_dft = [f for f in all_dft if {int(z) for z in f.get_atomic_numbers()}.issubset(supported_z)]
+        if args.exclude_lanthanides:
+            all_dft = [f for f in all_dft if f.info["structure"].split("-")[0] not in LANTHANIDES]
         if not all_dft:
             raise FileNotFoundError(f"No supported GPAW JSONs found in {args.dft_dir} for xc={args.xc}")
         eval_frames_all = all_dft
@@ -508,6 +547,9 @@ def main() -> None:
         base_pbe_comp_df = eval_frames(base_dev, z_table, cutoff, heads, all_pbe_comp, "omat_pbe", device=device)
         base_omat_comp_mae = float(base_pbe_comp_df["p_err_gpa"].mean())
 
+    base_comp_map = (
+        base_r2[base_r2["v_frac"] <= 0.90].groupby("structure")["p_err_gpa"].mean().to_dict()
+    )
     results = [
         summarize_eval(
             pd.concat([base_r2, base_amb]).drop_duplicates(subset=["structure", "v_frac"]),
@@ -517,8 +559,10 @@ def main() -> None:
             matpes_amb_drift_gpa=0.0,
             omat_amb_drift_gpa=0.0,
             omat_comp_p_mae_gpa=base_omat_comp_mae,
+            baseline_per_crystal=base_comp_map,
         )
     ]
+    results[0]["seed"] = -1
     print("Baseline:", results[0])
     curve_frames = {"baseline_mh0": base_r2}
 
@@ -534,65 +578,70 @@ def main() -> None:
         ("full_N50_dual_dft", "full_model", compressed_ext_pool, 50, True, 1e-4, "dual_dft"),
     ]
 
-    rng = np.random.default_rng(42)
     per_crystal_dfs: dict[str, pd.DataFrame] = {"baseline_mh0": base_r2}
-    for label, scope, src_pool, n_comp, use_replay, lr, omat_mode in configs:
-        t0 = time.time()
-        idx = rng.choice(len(src_pool), size=min(n_comp, len(src_pool)), replace=False)
-        train_sub = [src_pool[i] for i in idx]
-        replay_sub = replay_pool if use_replay else []
-        if omat_mode == "ambient_replay":
-            run_finetune._omat_replay_frames = list(omat_ambient_replay) if omat_ambient_replay else None
-        elif omat_mode == "dual_dft":
-            pbe_matched = [
-                pbe_comp_map[(f.info["structure"], round(float(f.info["v_frac"]), 2))]
-                for f in train_sub
-                if (f.info["structure"], round(float(f.info["v_frac"]), 2)) in pbe_comp_map
-            ]
-            run_finetune._omat_replay_frames = omat_ambient_replay + pbe_matched
-        else:
+    for seed in args.seeds:
+        rng = np.random.default_rng(seed)
+        torch.manual_seed(seed)
+        for label, scope, src_pool, n_comp, use_replay, lr, omat_mode in configs:
+            t0 = time.time()
+            idx = rng.choice(len(src_pool), size=min(n_comp, len(src_pool)), replace=False)
+            train_sub = [src_pool[i] for i in idx]
+            replay_sub = replay_pool if use_replay else []
+            if omat_mode == "ambient_replay":
+                run_finetune._omat_replay_frames = list(omat_ambient_replay) if omat_ambient_replay else None
+            elif omat_mode == "dual_dft":
+                pbe_matched = [
+                    pbe_comp_map[(f.info["structure"], round(float(f.info["v_frac"]), 2))]
+                    for f in train_sub
+                    if (f.info["structure"], round(float(f.info["v_frac"]), 2)) in pbe_comp_map
+                ]
+                run_finetune._omat_replay_frames = omat_ambient_replay + pbe_matched
+            else:
+                run_finetune._omat_replay_frames = None
+            ft_model = run_finetune(
+                base_model,
+                z_table,
+                cutoff,
+                heads,
+                train_frames=train_sub,
+                replay_frames=replay_sub,
+                scope=scope,
+                head_name="matpes_r2scan",
+                epochs=epochs,
+                lr=lr,
+                device=device,
+            )
             run_finetune._omat_replay_frames = None
-        ft_model = run_finetune(
-            base_model,
-            z_table,
-            cutoff,
-            heads,
-            train_frames=train_sub,
-            replay_frames=replay_sub,
-            scope=scope,
-            head_name="matpes_r2scan",
-            epochs=epochs,
-            lr=lr,
-            device=device,
-        )
-        run_finetune._omat_replay_frames = None
-        ev_r2 = eval_frames(ft_model, z_table, cutoff, heads, eval_frames_all, "matpes_r2scan", device=device)
-        ev_amb = eval_frames(ft_model, z_table, cutoff, heads, ambient_frames, "matpes_r2scan", device=device)
-        ev_omat = eval_frames(ft_model, z_table, cutoff, heads, eval_frames_all, "omat_pbe", device=device)
-        matpes_amb_drift = float(np.mean(np.abs(ev_amb["pred_p_gpa"].to_numpy() - base_amb["pred_p_gpa"].to_numpy())))
-        omat_drift = float(np.mean(np.abs(ev_omat["pred_p_gpa"].to_numpy() - base_omat["pred_p_gpa"].to_numpy())))
-        omat_amb_drift = float(
-            np.mean(np.abs(ev_omat["pred_p_gpa"].to_numpy()[amb_mask_omat] - base_omat["pred_p_gpa"].to_numpy()[amb_mask_omat]))
-        ) if amb_mask_omat.any() else 0.0
-        omat_comp_mae = None
-        if all_pbe_comp:
-            ft_pbe_comp_df = eval_frames(ft_model, z_table, cutoff, heads, all_pbe_comp, "omat_pbe", device=device)
-            omat_comp_mae = float(ft_pbe_comp_df["p_err_gpa"].mean())
-        row = summarize_eval(
-            pd.concat([ev_r2, ev_amb]).drop_duplicates(subset=["structure", "v_frac"]),
-            base_amb,
-            label,
-            omat_drift,
-            matpes_amb_drift_gpa=matpes_amb_drift,
-            omat_amb_drift_gpa=omat_amb_drift,
-            omat_comp_p_mae_gpa=omat_comp_mae,
-        )
-        row["elapsed_s"] = round(time.time() - t0, 1)
-        results.append(row)
-        per_crystal_dfs[label] = ev_r2
-        if label in ("readouts_N12_replay", "full_N12_replay", "full_N30_both_amb", "full_N50_dual_dft"):
-            curve_frames[label] = ev_r2
-        print("Finished:", row, flush=True)
+            ev_r2 = eval_frames(ft_model, z_table, cutoff, heads, eval_frames_all, "matpes_r2scan", device=device)
+            ev_amb = eval_frames(ft_model, z_table, cutoff, heads, ambient_frames, "matpes_r2scan", device=device)
+            ev_omat = eval_frames(ft_model, z_table, cutoff, heads, eval_frames_all, "omat_pbe", device=device)
+            matpes_amb_drift = float(np.mean(np.abs(ev_amb["pred_p_gpa"].to_numpy() - base_amb["pred_p_gpa"].to_numpy())))
+            omat_drift = float(np.mean(np.abs(ev_omat["pred_p_gpa"].to_numpy() - base_omat["pred_p_gpa"].to_numpy())))
+            omat_amb_drift = float(
+                np.mean(np.abs(ev_omat["pred_p_gpa"].to_numpy()[amb_mask_omat] - base_omat["pred_p_gpa"].to_numpy()[amb_mask_omat]))
+            ) if amb_mask_omat.any() else 0.0
+            omat_comp_mae = None
+            if all_pbe_comp:
+                ft_pbe_comp_df = eval_frames(ft_model, z_table, cutoff, heads, all_pbe_comp, "omat_pbe", device=device)
+                omat_comp_mae = float(ft_pbe_comp_df["p_err_gpa"].mean())
+            row = summarize_eval(
+                pd.concat([ev_r2, ev_amb]).drop_duplicates(subset=["structure", "v_frac"]),
+                base_amb,
+                label,
+                omat_drift,
+                matpes_amb_drift_gpa=matpes_amb_drift,
+                omat_amb_drift_gpa=omat_amb_drift,
+                omat_comp_p_mae_gpa=omat_comp_mae,
+                baseline_per_crystal=base_comp_map,
+            )
+            row["seed"] = seed
+            row["elapsed_s"] = round(time.time() - t0, 1)
+            results.append(row)
+            if seed == args.seeds[0]:
+                per_crystal_dfs[label] = ev_r2
+                if label in ("readouts_N12_replay", "full_N12_replay", "full_N30_both_amb", "full_N50_dual_dft"):
+                    curve_frames[label] = ev_r2
+            print("Finished:", row, flush=True)
 
     # Plot 12 representative crystals (safe pixel size regardless of total DFT crystal count)
     all_avail = sorted(base_r2["structure"].unique())
@@ -644,6 +693,16 @@ def main() -> None:
 
     res_df = pd.DataFrame(results)
     res_df.to_csv(OUT_DIR / "ablation_summary.csv", index=False)
+    if len(args.seeds) > 1:
+        agg_cols = [
+            "comp_p_mae_gpa", "comp_p_median_gpa", "unseen_all_mean_gpa",
+            "unseen_all_median_gpa", "unseen_improved", "unseen_worsened",
+            "comp_sign_flips", "matpes_amb_drift_gpa", "omat_amb_drift_gpa",
+        ]
+        present = [c for c in agg_cols if c in res_df.columns]
+        seed_agg = res_df.groupby("run", sort=False)[present].agg(["mean", "std"]).round(3)
+        seed_agg.columns = [f"{c}_{st}" for c, st in seed_agg.columns]
+        seed_agg.reset_index().to_csv(OUT_DIR / "ablation_seed_agg.csv", index=False)
     print("\n=== STEP 3 ABLATION SUMMARY ===")
     print(res_df.to_string(index=False))
 
