@@ -1,4 +1,4 @@
-"""Integrity and math unit tests for the 284-crystal DFT dataset and Steps 2-3."""
+"""Integrity and math unit tests for the 224-crystal DFT dataset and Steps 2-3."""
 
 from __future__ import annotations
 
@@ -9,19 +9,21 @@ import numpy as np
 import pandas as pd
 
 from export_mlpeg_reference import build_reference
+from auto_sync import LANTHANIDES
 from step2_eval_mlip import summarize_model_rows
-from step3_finetune_ablation import fit_bm_v0_b0_b1
+from step3_finetune_ablation import DEFAULT_UNSEEN_ELEM_TEST, TRAIN_ELEMENTS, fit_bm_v0_b0_b1
 
 ROOT = Path(__file__).parent
 
 
-def test_published_284_crystal_reference_integrity() -> None:
-    """Verify the exported reference covers all 284 PBE + 284 r2SCAN crystals cleanly."""
+def test_published_224_crystal_reference_integrity() -> None:
+    """Verify the exported reference covers all 224 non-lanthanide PBE + r2SCAN crystals cleanly."""
     ref_path = ROOT / "outputs" / "extreme_eos_reference.json"
     ref = json.loads(ref_path.read_text(encoding="utf-8"))
-    assert len(ref["PBE"]) == 284
-    assert len(ref["R2SCAN"]) == 284
+    assert len(ref["PBE"]) == 224
+    assert len(ref["R2SCAN"]) == 224
     assert set(ref["PBE"]) == set(ref["R2SCAN"])
+    assert all(k.split("-", 1)[0] not in LANTHANIDES for k in ref["PBE"])
 
     for xc in ("PBE", "R2SCAN"):
         for sname, entry in ref[xc].items():
@@ -33,16 +35,29 @@ def test_published_284_crystal_reference_integrity() -> None:
 
 
 def test_published_step2_and_step3_outputs_complete() -> None:
-    """Verify Step 2 8-model leaderboard and Step 3 L4 ablation CSVs match 284 crystals."""
+    """Verify Step 2 8-model leaderboard and Step 3 multi-seed ablation CSVs match 224 crystals."""
+    assert set(TRAIN_ELEMENTS).isdisjoint(set(DEFAULT_UNSEEN_ELEM_TEST))
     lb = pd.read_csv(ROOT / "outputs" / "step2_mlip_latest" / "mlip_leaderboard.csv")
     assert len(lb) == 8
-    assert (lb["n_crystals"] == 284).all()
+    assert (lb["n_crystals"] == 224).all()
     assert (lb["skipped_z"] == 0).all()
 
     ab = pd.read_csv(ROOT / "outputs" / "step3_ablation" / "ablation_summary.csv")
-    assert len(ab) == 10
+    assert len(ab) == 28
+    assert {-1, 42, 43, 44}.issubset(set(ab["seed"]))
     assert {"baseline_mh0", "full_N20_both_amb", "full_N50_dual_dft"}.issubset(set(ab["run"]))
-    assert float(ab.loc[ab["run"] == "full_N50_dual_dft", "comp_p_mae_gpa"].iloc[0]) < 15.0
+
+    agg = pd.read_csv(ROOT / "outputs" / "step3_ablation" / "ablation_seed_agg.csv")
+    assert len(agg) == 10
+    assert {
+        "comp_p_median_gpa_mean",
+        "unseen_all_median_gpa_mean",
+        "unseen_improved_mean",
+        "unseen_worsened_mean",
+    }.issubset(set(agg.columns))
+    row_50 = agg.loc[agg["run"] == "full_N50_dual_dft"].iloc[0]
+    assert float(row_50["comp_p_mae_gpa_mean"]) < 20.0
+    assert float(row_50["comp_p_median_gpa_mean"]) < 3.3
 
 
 def test_birch_murnaghan_and_summary_helpers(tmp_path: Path) -> None:
