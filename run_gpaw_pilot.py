@@ -50,6 +50,8 @@ def _build_pbe_warmstarted_r2scan(
     xc: str,
     ecut: float,
     kpts: tuple[int, int, int],
+    nbands: int = -10,
+    spinpol: bool = False,
 ) -> GPAW:
     """Converge PBE first and transfer smooth density + wavefunctions into r2SCAN."""
     from gpaw.dft import Parameters
@@ -60,6 +62,8 @@ def _build_pbe_warmstarted_r2scan(
     calc_pbe = GPAW(
         mode=PW(ecut),
         xc="PBE",
+        spinpol=spinpol,
+        nbands=nbands,
         kpts={"size": kpts, "gamma": True},
         occupations=FermiDirac(0.05),
         eigensolver="davidson",
@@ -118,20 +122,30 @@ def run_point(
     kpts: tuple[int, int, int],
     out_dir: Path,
     pbe_warmstart: bool = False,
+    nbands: int = -10,
+    spinpol: bool = False,
+    magmom: float = 3.0,
+    overwrite: bool = False,
 ) -> dict:
     xc_tag = "R2SCAN" if "R2SCAN" in xc else xc
     out_file = out_dir / f"{xsf_path.stem}__{xc_tag}__v{v_frac:.2f}.json"
-    if out_file.exists():
+    if out_file.exists() and not overwrite:
         return json.loads(out_file.read_text(encoding="utf-8"))
 
     atoms = read(xsf_path)
     atoms.set_cell(atoms.cell * (v_frac ** (1.0 / 3.0)), scale_atoms=True)
+    if spinpol:
+        atoms.set_initial_magnetic_moments([float(magmom)] * len(atoms))
     if pbe_warmstart and xc_tag == "R2SCAN":
-        calc = _build_pbe_warmstarted_r2scan(atoms, xc, ecut, kpts)
+        calc = _build_pbe_warmstarted_r2scan(
+            atoms, xc, ecut, kpts, nbands=nbands, spinpol=spinpol
+        )
     else:
         calc = GPAW(
             mode=PW(ecut),
             xc=xc,
+            spinpol=spinpol,
+            nbands=nbands,
             kpts={"size": kpts, "gamma": True},
             occupations=FermiDirac(0.05),
             convergence={"density": 1e-6},
@@ -142,6 +156,7 @@ def run_point(
     forces = atoms.get_forces().tolist()
     stress_voigt = atoms.get_stress(voigt=True).tolist()
     p_gpa = float(-np.mean(stress_voigt[:3]) / GPa)
+    mag_total = float(atoms.calc.get_magnetic_moment()) if spinpol else 0.0
     rec = {
         "structure": xsf_path.stem,
         "xc": xc,
@@ -156,6 +171,9 @@ def run_point(
         "forces_eV_A": forces,
         "ecut_eV": ecut,
         "kpts": list(kpts),
+        "nbands": int(atoms.calc.get_number_of_bands()),
+        "spin_polarized": bool(spinpol),
+        "magnetic_moment_uB": mag_total,
     }
     if world.rank == 0:
         out_file.write_text(json.dumps(rec, indent=2), encoding="utf-8")
@@ -182,6 +200,28 @@ def main() -> None:
         "--pbe-warmstart",
         action="store_true",
         help="Initialize r2SCAN calculations from converged PBE wavefunctions and density.",
+    )
+    parser.add_argument(
+        "--nbands",
+        type=int,
+        default=-10,
+        help="Number of Kohn-Sham bands (negative adds extra empty bands; default -10).",
+    )
+    parser.add_argument(
+        "--spinpol",
+        action="store_true",
+        help="Run collinear spin-polarized DFT with initial magnetic moments.",
+    )
+    parser.add_argument(
+        "--magmom",
+        type=float,
+        default=3.0,
+        help="Initial per-atom magnetic moment in Bohr magnetons when --spinpol is set.",
+    )
+    parser.add_argument(
+        "--overwrite",
+        action="store_true",
+        help="Recompute and overwrite existing JSON points.",
     )
     args = parser.parse_args()
 
@@ -267,6 +307,10 @@ def main() -> None:
                         tuple(args.kpts),
                         out_dir,
                         pbe_warmstart=args.pbe_warmstart,
+                        nbands=args.nbands,
+                        spinpol=args.spinpol,
+                        magmom=args.magmom,
+                        overwrite=args.overwrite,
                     )
                     recs.append(r)
                     if world.rank == 0:
