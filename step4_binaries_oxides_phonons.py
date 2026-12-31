@@ -393,8 +393,7 @@ def main() -> None:
         ]
         if not frames:
             raise FileNotFoundError(f"No supported GPAW JSONs found in {args.dft_dir} for xc={xc}")
-        with torch.no_grad():
-            df_base = s3.eval_frames(base_model, z_table, cutoff, heads, frames, head_name, device=device)
+        df_base = s3.eval_frames(base_model, z_table, cutoff, heads, frames, head_name, device=device)
         best_dist: dict[str, float] = {}
         shifts: dict[str, float] = {}
         for idx_f, at in enumerate(frames):
@@ -425,24 +424,23 @@ def main() -> None:
     if replay_pool:
         omat_data_all = s3.atoms_to_atomic_data(replay_pool, z_table, cutoff, heads, head_name="omat_pbe")
         oloader = torch_geometric.dataloader.DataLoader(omat_data_all, batch_size=32, shuffle=False)
-        with torch.no_grad():
-            for batch_o, at_chunk_idx in zip(oloader, range(0, len(replay_pool), 32)):
-                b_o = batch_o.to(device)
-                bdict_o = {k: (v.double() if torch.is_floating_point(v) else v) for k, v in b_o.to_dict().items()}
-                o_out = base_model(bdict_o, compute_force=True, compute_stress=True, training=False)
-                es_o = o_out["energy"].detach().cpu().numpy()
-                ss_o = o_out["stress"].detach().cpu().numpy()
-                ptr = b_o["ptr"].detach().cpu().numpy()
-                fs_o = o_out["forces"].detach().cpu().numpy()
-                for j in range(len(es_o)):
-                    src_at = replay_pool[at_chunk_idx + j].copy()
-                    src_at.info["REF_energy"] = float(es_o[j])
-                    s33 = ss_o[j]
-                    src_at.info["REF_stress"] = np.array(
-                        [s33[0, 0], s33[1, 1], s33[2, 2], s33[1, 2], s33[0, 2], s33[0, 1]], dtype=float
-                    )
-                    src_at.arrays["REF_forces"] = fs_o[ptr[j] : ptr[j + 1]].copy()
-                    omat_ambient_replay.append(src_at)
+        for batch_o, at_chunk_idx in zip(oloader, range(0, len(replay_pool), 32)):
+            b_o = batch_o.to(device)
+            bdict_o = {k: (v.double() if torch.is_floating_point(v) else v) for k, v in b_o.to_dict().items()}
+            o_out = base_model(bdict_o, compute_force=True, compute_stress=True, training=False)
+            es_o = o_out["energy"].detach().cpu().numpy()
+            ss_o = o_out["stress"].detach().cpu().numpy()
+            ptr = b_o["ptr"].detach().cpu().numpy()
+            fs_o = o_out["forces"].detach().cpu().numpy()
+            for j in range(len(es_o)):
+                src_at = replay_pool[at_chunk_idx + j].copy()
+                src_at.info["REF_energy"] = float(es_o[j])
+                s33 = ss_o[j]
+                src_at.info["REF_stress"] = np.array(
+                    [s33[0, 0], s33[1, 1], s33[2, 2], s33[1, 2], s33[0, 2], s33[0, 1]], dtype=float
+                )
+                src_at.arrays["REF_forces"] = fs_o[ptr[j] : ptr[j + 1]].copy()
+                omat_ambient_replay.append(src_at)
 
     pbe_comp_map = {
         (f.info["structure"], round(float(f.info["v_frac"]), 2)): f
