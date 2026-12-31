@@ -219,16 +219,15 @@ def _phonopy_metrics(ph: Phonopy, forces_list: list[np.ndarray], mesh: tuple[int
     ph_copy.forces = [np.asarray(f, dtype=float) for f in forces_list]
     ph_copy.produce_force_constants()
     ph_copy.symmetrize_force_constants()
-    ph_copy.run_mesh(list(mesh))
-    mesh_dict = ph_copy.get_mesh_dict()
-    freqs = np.asarray(mesh_dict["frequencies"], dtype=float)
-    weights = np.asarray(mesh_dict["weights"], dtype=float)
-    ph_copy.run_thermal_properties(t_min=300.0, t_max=300.0, t_step=10.0)
-    tp = ph_copy.get_thermal_properties_dict()
+    ph_copy.run_mesh(list(mesh), is_gamma_center=True)
+    freqs = np.asarray(ph_copy.mesh.frequencies, dtype=float)
+    weights = np.asarray(ph_copy.mesh.weights, dtype=float)
+    ph_copy.run_thermal_properties(t_min=0.0, t_max=300.0, t_step=300.0)
+    tp = ph_copy.thermal_properties
     nat = len(ph_copy.primitive)
     # Free energy in kJ/mol per unit cell -> meV/atom: 1 kJ/mol = 10.36427 meV/unit
-    fvib_mev_atom = float(tp["free_energy"][0]) * 10.36427 / nat
-    zpe_mev_atom = float(tp["zero_point_energy"][0]) * 10.36427 / nat
+    fvib_mev_atom = float(tp.free_energy[-1]) * 10.36427 / nat
+    zpe_mev_atom = float(tp.zero_point_energy) * 10.36427 / nat
     # Neglect tiny translational acoustic modes around Gamma (< -0.05 THz denotes true instability)
     imag_weight_pct = 100.0 * float(np.sum((freqs < -0.10) * weights[:, None])) / float(np.sum(weights) * freqs.shape[1])
     return {
