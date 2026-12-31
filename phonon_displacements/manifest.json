@@ -1,0 +1,72 @@
+[
+  {
+    "system": "Al-FCC",
+    "v_ratio": 1.0,
+    "disp_idx": 0,
+    "xsf": "Al-FCC__v1.00__disp00.xsf",
+    "natoms": 8
+  },
+  {
+    "system": "Al-FCC",
+    "v_ratio": 0.75,
+    "disp_idx": 0,
+    "xsf": "Al-FCC__v0.75__disp00.xsf",
+    "natoms": 8
+  },
+  {
+    "system": "Cu-FCC",
+    "v_ratio": 1.0,
+    "disp_idx": 0,
+    "xsf": "Cu-FCC__v1.00__disp00.xsf",
+    "natoms": 8
+  },
+  {
+    "system": "Cu-FCC",
+    "v_ratio": 0.75,
+    "disp_idx": 0,
+    "xsf": "Cu-FCC__v0.75__disp00.xsf",
+    "natoms": 8
+  },
+  {
+    "system": "Si-Diamond",
+    "v_ratio": 1.0,
+    "disp_idx": 0,
+    "xsf": "Si-Diamond__v1.00__disp00.xsf",
+    "natoms": 16
+  },
+  {
+    "system": "Si-Diamond",
+    "v_ratio": 0.8,
+    "disp_idx": 0,
+    "xsf": "Si-Diamond__v0.80__disp00.xsf",
+    "natoms": 16
+  },
+  {
+    "system": "MgO",
+    "v_ratio": 1.0,
+    "disp_idx": 0,
+    "xsf": "MgO__v1.00__disp00.xsf",
+    "natoms": 16
+  },
+  {
+    "system": "MgO",
+    "v_ratio": 1.0,
+    "disp_idx": 1,
+    "xsf": "MgO__v1.00__disp01.xsf",
+    "natoms": 16
+  },
+  {
+    "system": "MgO",
+    "v_ratio": 0.8,
+    "disp_idx": 0,
+    "xsf": "MgO__v0.80__disp00.xsf",
+    "natoms": 16
+  },
+  {
+    "system": "MgO",
+    "v_ratio": 0.8,
+    "disp_idx": 1,
+    "xsf": "MgO__v0.80__disp01.xsf",
+    "natoms": 16
+  }
+]
