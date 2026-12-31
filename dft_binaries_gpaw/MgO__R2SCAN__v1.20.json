@@ -1,0 +1,40 @@
+{
+  "structure": "MgO",
+  "xc": "MGGA_X_R2SCAN+MGGA_C_R2SCAN",
+  "xc_tag": "R2SCAN",
+  "v_frac": 1.2,
+  "volume_ang3": 22.417456838400003,
+  "vol_per_atom_ang3": 11.208728419200002,
+  "energy_eV": -16.03930629255516,
+  "energy_per_atom_eV": -8.01965314627758,
+  "pressure_GPa": -21.722267457961497,
+  "stress_voigt_eV_A3": [
+    0.1355797305737436,
+    0.1355797305737436,
+    0.1355797305737436,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "forces_eV_A": [
+    [
+      -4.326918228622097e-28,
+      5.624993697208726e-27,
+      5.192301874346517e-27
+    ],
+    [
+      0.0,
+      0.0,
+      0.0
+    ]
+  ],
+  "ecut_eV": 700.0,
+  "kpts": [
+    8,
+    8,
+    8
+  ],
+  "nbands": 18,
+  "spin_polarized": false,
+  "magnetic_moment_uB": 0.0
+}

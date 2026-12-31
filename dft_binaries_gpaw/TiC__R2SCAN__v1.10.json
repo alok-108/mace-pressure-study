@@ -1,0 +1,40 @@
+{
+  "structure": "TiC",
+  "xc": "MGGA_X_R2SCAN+MGGA_C_R2SCAN",
+  "xc_tag": "R2SCAN",
+  "v_frac": 1.1,
+  "volume_ang3": 22.2943312768,
+  "vol_per_atom_ang3": 11.1471656384,
+  "energy_eV": -23.16695477331932,
+  "energy_per_atom_eV": -11.58347738665966,
+  "pressure_GPa": -20.383622244480012,
+  "stress_voigt_eV_A3": [
+    0.12722456425747897,
+    0.12722456425747897,
+    0.12722456425747897,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "forces_eV_A": [
+    [
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0
+    ]
+  ],
+  "ecut_eV": 700.0,
+  "kpts": [
+    8,
+    8,
+    8
+  ],
+  "nbands": 18,
+  "spin_polarized": false,
+  "magnetic_moment_uB": 0.0
+}
