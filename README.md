@@ -58,10 +58,23 @@ Excluding the 60 lanthanide solids and fixing `nbands=-10` + spin-polarized `Cr�
 ![EOS Curves Comparison](outputs/step3_ablation/eos_curves_comparison.png)
 ![Ablation Summary](outputs/step3_ablation/ablation_summary.png)
 
-### 4. ACWF-VASP PBE Cross-Check (`224/224` Solids)
-Before extending beyond elemental crystals, we compared our converged `224`-crystal `GPAW PBE` dataset directly against the published **ACWF VASP PBE** all-code reference (`results-unaries-verification-PBE-v1-vasp.json`):
-- **`|ΔV₀ (GPAW vs VASP)|` across `204` non-`3d` solids:** median **`0.398%`**, mean **`0.542%`**, max **`3.500%`** (`|ΔB₀|`: median `1.34%`, mean `2.32%`). Only `5/204` non-`3d` crystals exceed `2%` `V₀` offset vs VASP (`Ba-Diamond +3.342%`, `Hg-BCC -2.917%`, `Hg-Diamond -3.500%`, `Hg-FCC -2.353%`, `Tl-Diamond -2.021%`), confirming clean transferability of the GPAW EOS protocol.
-- **Scope note on VASP r²SCAN:** Live VASP `r²SCAN` runs are deferred because no local VASP license is installed here (`Compression P MAE (r2SCAN)` remains diagnostic `weight: 0` in [`ml-peg#1127`](https://github.com/ddmms/ml-peg/pull/1127) pending VASP r²SCAN verification).
+### 4. License-Free VASP Cross-Check: ACWF PBE (`224/224`) + Open MatPES r²SCAN (`6` Solids)
+Without requiring a proprietary VASP license, we verified both our `PBE` and `r²SCAN` GPAW protocols directly against **openly published VASP reference data**:
+1. **ACWF-VASP PBE EOS (`224/224` solids vs `results-unaries-verification-PBE-v1-vasp.json`):**
+   - **`|ΔV₀ (GPAW vs VASP)|` across `204` non-`3d` solids:** median **`0.398%`**, mean **`0.542%`**, max **`3.500%`** (`|ΔB₀|`: median `1.34%`, mean `2.32%`). Only `5/204` exceed `2%` (`Ba-Diamond +3.342%`, `Hg-BCC -2.917%`, `Hg-Diamond -3.500%`, `Hg-FCC -2.353%`, `Tl-Diamond -2.021%`).
+2. **Direct VASP r²SCAN Stress & Force Spot-Check on Open `MatPES-R2SCAN` (`6` solids, [`outputs/step4_ext/vasp_r2scan_vs_gpaw_summary.csv`](outputs/step4_ext/vasp_r2scan_vs_gpaw_summary.csv)):**
+   - Evaluated GPAW `r²SCAN` (`ecut = 700 eV`) on **exact identical geometries** (`cell`, displaced `positions`) sampled from the CC-BY-4.0 **MatPES-r²SCAN** VASP dataset (`materialyze/matpes`, `r2scan/test.parquet`):
+
+| Solid | `matpes_id` (`mp_id`) | `V` (`Å³`) | `P_VASP r²SCAN` (GPa) | `P_GPAW r²SCAN` (GPa) | `|ΔP|` (GPa) | Force RMSE (`eV/Å`) | `mh-0` (GPa) | `mh-1` (GPa) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| **`C`** | `matpes-20240214_66_12` (`mp-66`) | `10.593` | `+108.99` | `+108.20` | **`0.78`** | `0.0373` | **`-20.57`** *(collapse)* | `+122.93` |
+| **`AlN`** | `matpes-20240214_1330_44` (`mp-1330`) | `18.614` | `+24.14` | `+23.61` | **`0.53`** | `0.0128` | `+27.85` | `+25.47` |
+| **`MgO`** | `matpes-20240214_1265_2` (`mp-1265`) | `19.912` | `+12.62` | `+12.27` | **`0.36`** | `0.0172` | `+15.77` | `+12.32` |
+| **`Si`** | `matpes-20240214_92_38` (`mp-92`) | `35.503` | `+7.42` | `+7.81` | **`0.39`** | `0.0792` | `+8.57` | `+8.88` |
+| **`Cu`** | `matpes-20240214_1059259_30` (`mp-1059259`) | `22.822` | `+4.64` | `+5.45` | **`0.81`** | `0.0164` | `+12.23` | `+6.29` |
+| **`SiC`** | `matpes-20240214_8062_95` (`mp-8062`) | `18.735` | `+5.05` | `+7.41` | `2.35` | `0.0577` | `+5.75` | `+7.92` |
+
+   - **Across all `6` VASP `r²SCAN` geometries (`+4.6` to `+109.0 GPa`):** median `|ΔP (GPAW − VASP)|` is **`0.655 GPa`** (mean `0.869 GPa`) and median force RMSE is **`0.0272 eV/Å`**. Notably, on compressed diamond `C` (`+108.99 GPa` in VASP), `GPAW r²SCAN` reproduces `+108.20 GPa` (`0.78 GPa` diff), whereas `mh-0` collapses directly on its own training domain to `-20.57 GPa`. *(In [`ml-peg#1127`](https://github.com/ddmms/ml-peg/pull/1127), `Compression P MAE (r2SCAN)` still keeps `weight: 0` per ACWF conventions unless full VASP `r²SCAN` EOS curves are generated upstream.)*
 
 ---
 
@@ -123,7 +136,7 @@ python step4_binaries_oxides_phonons.py --dft-dir dft_pilot_gpaw --bin-dft-dir d
 
 ## Repository Structure
 - `reproduce_fcc_al.py`, `probe_mh0_vs_mh1.py`, `step3_mechanism_deep.py`, `screen_acwf_unaries.py`: Step 1 reproduction, layer-hook decomposition, and full ACWF unary screening.
-- `run_gpaw_pilot.py`, `run_binary_dft.py`, `run_phonon_dft.py`: Resumable MPI/serial GPAW (`PW`, `PBE` + `r²SCAN` with `--pbe-warmstart`) DFT generators for unary solids, binaries/oxides, and `phonopy` `2×2×2` displacements.
+- `run_gpaw_pilot.py`, `run_binary_dft.py`, `run_phonon_dft.py`, `run_matpes_vasp_gpaw.py`: Resumable MPI/serial GPAW (`PW`, `PBE` + `r²SCAN` with `--pbe-warmstart`) DFT generators for unary solids, binaries/oxides, `phonopy` `2×2×2` displacements, and license-free `MatPES` VASP `r²SCAN` cross-checks.
 - `step2_eval_mlip.py`: Batched GPU/CPU 8-model MACE evaluator (`--incremental` supported) for `ml-peg#1119` metrics.
 - `step3_finetune_ablation.py`, `step4_binaries_oxides_phonons.py`: Parameter-scope (`readout_1_only`..`full_model`), sample-size scaling, multi-seed disjoint ablation, binary/oxide EOS check, and high-pressure `phonopy` suite.
 - `export_mlpeg_reference.py`, `auto_sync.py`, `test_auto_sync.py`, `test_study_smoke.py`: Reference exporter, gated `ml-peg` sync, progress summary (`PROGRESS.md`), and verification tests.

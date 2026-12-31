@@ -120,3 +120,7 @@ def test_published_step4_binaries_and_phonons() -> None:
     screen = pd.read_csv(ROOT / "outputs" / "step4_ext" / "phonons_screen_12solids.csv")
     assert len(screen) == 264
     assert not screen.loc[screen["v_ratio"] == 1.00, "unstable"].any()
+
+    vasp_r2 = pd.read_csv(ROOT / "outputs" / "step4_ext" / "vasp_r2scan_vs_gpaw_summary.csv")
+    assert len(vasp_r2) == 6
+    assert float(vasp_r2["abs_dp_gpaw_vasp_gpa"].median()) < 1.0
