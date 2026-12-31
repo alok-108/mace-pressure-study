@@ -1,0 +1,12 @@
+model,xc,n_compounds,comp_p_mae_median_gpa,comp_p_mae_mean_gpa,turning_compounds,tensile_err_median_gpa
+baseline_mh0__r2scan,R2SCAN,8,6.16,5.726,0,1.386
+baseline_mh0__omat_pbe,PBE,8,2.436,3.141,0,0.353
+mh-1__matpes_r2scan,R2SCAN,8,2.376,4.193,0,0.537
+mh-1__omat_pbe,PBE,8,0.573,2.13,0,0.521
+full_N50_dual_dft_s42__r2scan,R2SCAN,8,7.096,6.233,0,1.062
+full_N50_dual_dft_s42__omat_pbe,PBE,8,3.273,3.986,0,0.456
+full_N30_both_amb_s42__r2scan,R2SCAN,8,6.738,6.293,0,1.493
+full_N50_dual_dft_s43__r2scan,R2SCAN,8,6.443,5.981,0,1.47
+full_N50_dual_dft_s43__omat_pbe,PBE,8,3.774,4.002,0,0.693
+full_N50_dual_dft_s44__r2scan,R2SCAN,8,7.149,6.42,0,1.437
+full_N50_dual_dft_s44__omat_pbe,PBE,8,3.921,4.133,0,0.678

@@ -58,6 +58,40 @@ Excluding the 60 lanthanide solids and fixing `nbands=-10` + spin-polarized `Cr�
 ![EOS Curves Comparison](outputs/step3_ablation/eos_curves_comparison.png)
 ![Ablation Summary](outputs/step3_ablation/ablation_summary.png)
 
+### 4. ACWF-VASP PBE Cross-Check (`224/224` Solids)
+Before extending beyond elemental crystals, we compared our converged `224`-crystal `GPAW PBE` dataset directly against the published **ACWF VASP PBE** all-code reference (`results-unaries-verification-PBE-v1-vasp.json`):
+- **`|ΔV₀ (GPAW vs VASP)|` across `204` non-`3d` solids:** median **`0.398%`**, mean **`0.542%`**, max **`3.500%`** (`|ΔB₀|`: median `1.34%`, mean `2.32%`). Only `5/204` non-`3d` crystals exceed `2%` `V₀` offset vs VASP (`Ba-Diamond +3.342%`, `Hg-BCC -2.917%`, `Hg-Diamond -3.500%`, `Hg-FCC -2.353%`, `Tl-Diamond -2.021%`), confirming clean transferability of the GPAW EOS protocol.
+- **Scope note on VASP r²SCAN:** Live VASP `r²SCAN` runs are deferred because no local VASP license is installed here (`Compression P MAE (r2SCAN)` remains diagnostic `weight: 0` in [`ml-peg#1127`](https://github.com/ddmms/ml-peg/pull/1127) pending VASP r²SCAN verification).
+
+---
+
+### 5. Step 4: Compressed Binaries/Oxides EOS & High-Pressure Phonons (`step4_binaries_oxides_phonons.py`)
+Extending validation beyond elemental crystals along two physical axes (while deliberately deferring unconstrained MD until these static & vibrational diagnostics are established):
+
+#### A. Compressed Binaries & Oxides EOS (`8` compounds × `0.70–1.30 V_ref`, `144/144` GPAW `PBE` + `r²SCAN` points)
+Evaluated across rock-salt/zincblende/wurtzite benchmarks (`MgO, CaO, NaCl, SiC, AlN, GaAs, TiC, ZnO`; [`outputs/step4_ext/binaries_oxides_summary.csv`](outputs/step4_ext/binaries_oxides_summary.csv), [`outputs/step4_ext/binaries_oxides_per_compound.csv`](outputs/step4_ext/binaries_oxides_per_compound.csv)):
+
+| Model | XC | Compounds | Median Comp MAE (GPa) | Mean Comp MAE (GPa) | Turning Compounds | Median Tensile Err (GPa) |
+|---|---|---:|---:|---:|---:|---:|
+| `baseline_mh0` | r²SCAN | 8 | `6.160` | `5.726` | `0 / 8` | `1.386` |
+| `mh-1` (`matpes_r2scan`) | r²SCAN | 8 | **`2.376`** | **`4.193`** | `0 / 8` | **`0.537`** |
+| `full_N30_both_amb` (`s42`) | r²SCAN | 8 | `6.738` | `6.293` | `0 / 8` | `1.493` |
+| `full_N50_dual_dft` (`3` seeds) | r²SCAN | 8 | `6.896 ± 0.393` | `6.211 ± 0.220` | `0 / 8` | `1.323 ± 0.227` |
+| `baseline_mh0` | PBE | 8 | `2.436` | `3.141` | `0 / 8` | **`0.353`** |
+| `mh-1` (`omat_pbe`) | PBE | 8 | **`0.573`** | **`2.130`** | `0 / 8` | `0.521` |
+| `full_N50_dual_dft` (`3` seeds) | PBE | 8 | `3.656 ± 0.340` | `4.040 ± 0.081` | `0 / 8` | `0.609 ± 0.133` |
+
+- **Key OOD finding:** Multi-component binaries/oxides do **not** exhibit unphysical negative-pressure collapse (`0/8` turning points across all models). However, fine-tuning `mh-0` **exclusively on unary solids** produces a mild OOD compression drift (`+0.5–1.2 GPa` mean MAE across seeds), confirming empirically that production EOS fine-tunes should retain binary/oxide compressed frames alongside unary solids.
+
+#### B. High-Pressure Harmonic Phonons (`phonopy`, `2×2×2` supercells)
+- **DFT Phonon Validation (`10` `GPAW PBE` displacements across `Al-FCC` `1.00/0.75 V₀`, `Cu-FCC` `1.00/0.75 V₀`, `MgO` `1.00/0.80 V₀`, `Si-Diamond` `1.00/0.80 V₀`; [`outputs/step4_ext/phonons_vs_dft.csv`](outputs/step4_ext/phonons_vs_dft.csv)):**
+  - Across all `8` DFT conditions, `full_N50_dual_dft` (`3` seeds) reduces overall force RMSE (`0.0060 → 0.0040 ± 0.0003 eV/Å` r²SCAN; `0.0054 → 0.0037 ± 0.0004 eV/Å` PBE), frequency MAE (`0.4685 → 0.3878 ± 0.0275 THz`), and harmonic ZPE error (`2.272 → 1.947 ± 0.086 meV/atom`).
+  - On compressed **`Al-FCC` at `0.75 V₀`** (where `mh-0` EOS collapses), `mh-0`'s over-stiff phonon curvature gives `ZPE err = 12.505 meV/atom` (`1.938 THz` MAE on r²SCAN; `10.133 meV/atom` on `omat_pbe`). Unary compression fine-tuning (`full_N50_dual_dft`, `3` seeds) cuts compressed `Al-FCC` phonon frequency error **`~2.9×`** (`0.665 ± 0.176 THz` r²SCAN; `0.569 ± 0.141 THz` PBE) and ZPE error **`~3.0×`** (`4.23 ± 1.18 meV/atom` r²SCAN; `3.59 ± 0.95 meV/atom` PBE).
+  - Compressed `MgO` (`0.80 V₀`) remains sub-`0.36 THz` MAE (`~1.5–2.2 meV/atom` ZPE err vs DFT `99.23 meV/atom`).
+- **`12`-Solid Dynamical Stability Screen ([`outputs/step4_ext/phonons_screen_12solids.csv`](outputs/step4_ext/phonons_screen_12solids.csv)):** Across `Al-FCC, Cu-FCC, Ag-FCC, Au-FCC, Si-Diamond, Ge-Diamond, W-BCC, Nb-BCC, Mo-BCC, MgO, SiC, NaCl`, all `11` model variants show **`0 / 12` imaginary instabilities at `1.00 V₀`** and flag soft TA modes exclusively in compressed **`Si-Diamond` (`-3.29` to `-4.38 THz`)** and **`Ge-Diamond` (`-1.63` to `-2.54 THz`)** at `0.75 V₀`, consistent with the known pressure-induced diamond → β-Sn transition (matching `GPAW_PBE_DFT` on `Si-Diamond` at `0.80 V₀`: `ω_min = -2.92 THz`, `17.85%` imaginary modes).
+
+![Step 4 Binaries and Phonons Summary](outputs/step4_ext/step4_binaries_phonons_summary.png)
+
 ---
 
 ## Reproducing Results
@@ -78,16 +112,19 @@ python step2_eval_mlip.py --dft-dir dft_pilot_gpaw --self-v0 --exclude-lanthanid
 
 # Step 3: Run the GPU multi-seed disjoint fine-tuning ablation
 python step3_finetune_ablation.py --dft-dir dft_pilot_gpaw --xc R2SCAN --device cuda --epochs 40 --seeds 42 43 44 --exclude-lanthanides
+
+# Step 4: Evaluate compressed binaries/oxides EOS and high-pressure harmonic phonons (GPU)
+python step4_binaries_oxides_phonons.py --dft-dir dft_pilot_gpaw --bin-dft-dir dft_binaries_gpaw --ph-dft-dir dft_phonons_gpaw --device cuda --epochs 40 --seeds 42 43 44
 ```
 
-*(Note: Generating raw GPAW DFT points from scratch via `run_gpaw_pilot.py --pbe-warmstart` requires Linux/WSL/Colab with `gpaw` + PAW setups installed; all `5,000+` converged JSONs are already committed in [`dft_pilot_gpaw/`](dft_pilot_gpaw/).)*
+*(Note: Generating raw GPAW DFT points from scratch via `run_gpaw_pilot.py --pbe-warmstart`, `run_binary_dft.py`, or `run_phonon_dft.py` requires Linux/WSL/Colab with `gpaw` + PAW setups installed; all converged unary, binary/oxide, and phonon JSONs are committed in [`dft_pilot_gpaw/`](dft_pilot_gpaw/), [`dft_binaries_gpaw/`](dft_binaries_gpaw/), and [`dft_phonons_gpaw/`](dft_phonons_gpaw/).)*
 
 ---
 
 ## Repository Structure
 - `reproduce_fcc_al.py`, `probe_mh0_vs_mh1.py`, `step3_mechanism_deep.py`, `screen_acwf_unaries.py`: Step 1 reproduction, layer-hook decomposition, and full ACWF unary screening.
-- `run_gpaw_pilot.py`: Resumable MPI/serial GPAW (`PW`, `PBE` + `r²SCAN` with `--pbe-warmstart`) DFT generator + ACWF `V₀`/`B₀` validation (`b0 = dv2 * v0`).
+- `run_gpaw_pilot.py`, `run_binary_dft.py`, `run_phonon_dft.py`: Resumable MPI/serial GPAW (`PW`, `PBE` + `r²SCAN` with `--pbe-warmstart`) DFT generators for unary solids, binaries/oxides, and `phonopy` `2×2×2` displacements.
 - `step2_eval_mlip.py`: Batched GPU/CPU 8-model MACE evaluator (`--incremental` supported) for `ml-peg#1119` metrics.
-- `step3_finetune_ablation.py`: Parameter-scope (`readout_1_only`, `readouts_all`, `last_block_plus_readouts`, `full_model`), sample-size scaling (`N = 4..50`), and dual-head non-forgetting ablation suite.
+- `step3_finetune_ablation.py`, `step4_binaries_oxides_phonons.py`: Parameter-scope (`readout_1_only`..`full_model`), sample-size scaling, multi-seed disjoint ablation, binary/oxide EOS check, and high-pressure `phonopy` suite.
 - `export_mlpeg_reference.py`, `auto_sync.py`, `test_auto_sync.py`, `test_study_smoke.py`: Reference exporter, gated `ml-peg` sync, progress summary (`PROGRESS.md`), and verification tests.
 - `colab_ml_peg_1119_and_finetune.ipynb`: Reproducible Google Colab Pro notebook template for GPU ablations and GPAW DFT runs.

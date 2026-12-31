@@ -87,3 +87,36 @@ def test_birch_murnaghan_and_summary_helpers(tmp_path: Path) -> None:
         (one / p.name).write_bytes(p.read_bytes())
     out = build_reference(one, tmp_path / "ref.json")
     assert "Al-FCC" in out["PBE"] or "Al-FCC" in out["R2SCAN"]
+
+
+def test_published_step4_binaries_and_phonons() -> None:
+    """Verify Step 4 binary/oxide EOS DFT, phonon DFT, and summary outputs."""
+    bin_jsons = sorted((ROOT / "dft_binaries_gpaw").glob("*.json"))
+    assert len(bin_jsons) == 144
+    for jf in bin_jsons:
+        rec = json.loads(jf.read_text(encoding="utf-8"))
+        assert rec.get("converged", True)
+        assert rec.get("pressure_GPa") is not None and np.isfinite(rec["pressure_GPa"])
+
+    ph_jsons = sorted((ROOT / "dft_phonons_gpaw").glob("*.json"))
+    assert len(ph_jsons) == 10
+    for jf in ph_jsons:
+        rec = json.loads(jf.read_text(encoding="utf-8"))
+        forces = np.asarray(rec["forces_eV_A"], dtype=float)
+        assert forces.ndim == 2 and forces.shape[1] == 3 and np.all(np.isfinite(forces))
+
+    bs = pd.read_csv(ROOT / "outputs" / "step4_ext" / "binaries_oxides_summary.csv")
+    assert len(bs) == 11
+    assert (bs["n_compounds"] == 8).all()
+    assert (bs["turning_compounds"] == 0).all()
+
+    ph_dft = pd.read_csv(ROOT / "outputs" / "step4_ext" / "phonons_vs_dft.csv")
+    assert len(ph_dft) == 96
+    al75 = ph_dft[(ph_dft["system"] == "Al-FCC") & (ph_dft["v_ratio"] == 0.75)]
+    base_zpe = float(al75.loc[al75["model"] == "baseline_mh0__r2scan", "zpe_err_mev_atom"].iloc[0])
+    n50_zpe = float(al75.loc[al75["model"].str.startswith("full_N50_dual_dft_") & al75["model"].str.endswith("__r2scan"), "zpe_err_mev_atom"].mean())
+    assert n50_zpe < 0.5 * base_zpe
+
+    screen = pd.read_csv(ROOT / "outputs" / "step4_ext" / "phonons_screen_12solids.csv")
+    assert len(screen) == 264
+    assert not screen.loc[screen["v_ratio"] == 1.00, "unstable"].any()
